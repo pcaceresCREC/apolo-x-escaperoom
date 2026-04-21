@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FASE BONUS — Desafío del Capitán · Apolo-X</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=Exo+2:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --space-black: #030712;
+    --plasma-cyan: #00d4ff;
+    --alert-red: #ff3b3b;
+    --mission-gold: #ffd700;
+    --safe-green: #00ff88;
+    --purple: #9b59ff;
+    --star-white: #e8f4fd;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background: #050310;
+    color: var(--star-white);
+    font-family: 'Exo 2', sans-serif;
+    min-height: 100vh;
+  }
+  body::before {
+    content:'';
+    position:fixed;inset:0;
+    background-image:
+      radial-gradient(1px 1px at 20% 30%, rgba(155,89,255,0.6) 0%, transparent 100%),
+      radial-gradient(1px 1px at 55% 70%, white 0%, transparent 100%),
+      radial-gradient(1.5px 1.5px at 75% 15%, rgba(155,89,255,0.4) 0%, transparent 100%),
+      radial-gradient(1px 1px at 40% 85%, rgba(255,255,255,0.7) 0%, transparent 100%),
+      radial-gradient(1px 1px at 88% 55%, white 0%, transparent 100%),
+      radial-gradient(1px 1px at 10% 65%, rgba(155,89,255,0.5) 0%, transparent 100%);
+    pointer-events:none;z-index:0;
+  }
+  .container { position:relative;z-index:1;max-width:860px;margin:0 auto;padding:20px; }
+
+  .phase-header {
+    padding: 30px 0 20px;
+    border-bottom: 1px solid rgba(155,89,255,0.4);
+    margin-bottom: 30px;
+    text-align: center;
+  }
+  .phase-badge {
+    font-family:'Share Tech Mono',monospace;
+    font-size:11px;
+    color:var(--alert-red);
+    letter-spacing:3px;
+    margin-bottom:8px;
+    animation: blink 1.2s ease-in-out infinite;
+  }
+  @keyframes blink { 0%,100%{opacity:1}50%{opacity:0.4} }
+  h1 {
+    font-family:'Orbitron',monospace;
+    font-size:clamp(1.6rem,5vw,2.8rem);
+    font-weight:900;
+    text-shadow:0 0 30px rgba(155,89,255,0.6);
+  }
+  h1 span { color:var(--purple); }
+  .phase-desc { margin-top:10px;font-size:0.9rem;color:rgba(232,244,253,0.6);font-family:'Share Tech Mono',monospace; }
+
+  .warning-box {
+    background:rgba(155,89,255,0.06);
+    border:1px solid rgba(155,89,255,0.35);
+    border-left:4px solid var(--purple);
+    border-radius:8px;
+    padding:20px 24px;
+    margin:20px 0;
+    font-size:0.9rem;
+    line-height:1.8;
+    color:rgba(232,244,253,0.85);
+  }
+  .warning-box strong { color:var(--purple); }
+
+  /* Challenge cards */
+  .challenge {
+    margin:20px 0;
+    background:rgba(0,0,0,0.4);
+    border:1px solid rgba(155,89,255,0.2);
+    border-radius:12px;
+    padding:24px;
+    position:relative;
+    overflow:hidden;
+  }
+  .challenge::before {
+    content:'';position:absolute;top:0;left:0;right:0;height:2px;
+    background:linear-gradient(90deg,var(--purple),transparent);
+  }
+  .challenge.locked { opacity:0.3;pointer-events:none; }
+  .challenge.unlocked { opacity:1;pointer-events:all; }
+
+  .ch-title {
+    font-family:'Orbitron',monospace;
+    font-size:0.85rem;
+    color:var(--purple);
+    letter-spacing:2px;
+    margin-bottom:4px;
+  }
+  .ch-sub {
+    font-family:'Share Tech Mono',monospace;
+    font-size:0.75rem;
+    color:rgba(232,244,253,0.45);
+    margin-bottom:16px;
+  }
+
+  .q-card {
+    background:rgba(0,0,0,0.35);
+    border:1px solid rgba(155,89,255,0.15);
+    border-radius:8px;
+    padding:16px 20px;
+    margin:12px 0;
+    display:flex;
+    align-items:center;
+    gap:16px;
+    flex-wrap:wrap;
+    font-family:'Share Tech Mono',monospace;
+  }
+  .qn { color:var(--purple);font-size:0.75rem;min-width:28px; }
+
+  .frac {
+    display:inline-flex;flex-direction:column;align-items:center;line-height:1.1;
+    font-size:1.1rem;
+  }
+  .frac .n { border-bottom:2px solid currentColor;padding:0 5px; }
+  .frac .d { padding:0 5px; }
+  .frac.cyan { color:var(--plasma-cyan); }
+  .frac.gold { color:var(--mission-gold); }
+  .frac.red { color:#ff8888; }
+
+  input[type="number"], input[type="text"] {
+    background:rgba(155,89,255,0.07);
+    border:1px solid rgba(155,89,255,0.35);
+    border-radius:6px;
+    padding:8px 10px;
+    color:var(--star-white);
+    font-family:'Share Tech Mono',monospace;
+    font-size:1rem;
+    width:80px;
+    text-align:center;
+    transition:all 0.2s;
+  }
+  input:focus { outline:none;border-color:var(--purple);box-shadow:0 0 10px rgba(155,89,255,0.2); }
+  input.correct { border-color:var(--safe-green);color:var(--safe-green); }
+  input.wrong { border-color:var(--alert-red);color:var(--alert-red); }
+
+  .check-btn {
+    margin-top:16px;
+    padding:12px 28px;
+    background:transparent;
+    border:1px solid var(--purple);
+    color:var(--purple);
+    font-family:'Orbitron',monospace;
+    font-size:0.8rem;
+    letter-spacing:2px;
+    cursor:pointer;
+    border-radius:6px;
+    transition:all 0.2s;
+  }
+  .check-btn:hover { background:var(--purple);color:#fff; }
+
+  .feedback {
+    margin-top:12px;
+    font-family:'Share Tech Mono',monospace;
+    font-size:0.85rem;
+    min-height:20px;
+  }
+  .feedback.ok { color:var(--safe-green); }
+  .feedback.err { color:var(--alert-red); }
+
+  .code-reveal {
+    display:none;
+    margin-top:20px;
+    padding:24px;
+    background:rgba(155,89,255,0.06);
+    border:1px solid var(--purple);
+    border-radius:12px;
+    text-align:center;
+    animation:pop 0.5s ease;
+  }
+  @keyframes pop { from{opacity:0;transform:scale(0.9)} to{opacity:1;transform:scale(1)} }
+  .clabel { font-family:'Share Tech Mono',monospace;font-size:0.75rem;color:var(--purple);letter-spacing:3px;margin-bottom:12px; }
+  .cnum {
+    font-family:'Orbitron',monospace;font-size:3.5rem;font-weight:900;
+    color:var(--mission-gold);
+    text-shadow:0 0 40px rgba(255,215,0,0.6);
+    letter-spacing:8px;
+  }
+  .victory-text {
+    margin-top:16px;font-size:1rem;line-height:1.7;
+    color:rgba(232,244,253,0.85);
+  }
+  .victory-text strong { color:var(--mission-gold); }
+
+  .hint-btn {
+    background:transparent;border:1px solid rgba(255,215,0,0.3);
+    color:var(--mission-gold);font-family:'Share Tech Mono',monospace;
+    font-size:0.75rem;padding:5px 12px;border-radius:4px;cursor:pointer;
+    letter-spacing:1px;margin-bottom:6px;transition:all 0.2s;display:inline-block;
+  }
+  .hint-text {
+    display:none;margin-top:8px;padding:12px;
+    background:rgba(255,215,0,0.04);border:1px dashed rgba(255,215,0,0.2);
+    border-radius:6px;font-family:'Share Tech Mono',monospace;
+    font-size:0.8rem;color:rgba(255,215,0,0.8);line-height:1.6;
+  }
+
+  .star-score {
+    display:flex;gap:6px;justify-content:center;margin:12px 0;
+    font-size:1.8rem;
+  }
+  .star { opacity:0.25;transition:all 0.4s; }
+  .star.on { opacity:1;text-shadow:0 0 10px var(--mission-gold); }
+
+  .progress-tracker {
+    display:flex;gap:10px;justify-content:center;margin:20px 0;flex-wrap:wrap;
+  }
+  .pt-item {
+    padding:8px 16px;
+    border-radius:20px;
+    font-family:'Share Tech Mono',monospace;
+    font-size:0.75rem;
+    letter-spacing:1px;
+    border:1px solid rgba(155,89,255,0.3);
+    color:rgba(232,244,253,0.4);
+    transition:all 0.3s;
+  }
+  .pt-item.done {
+    border-color:var(--safe-green);
+    color:var(--safe-green);
+    background:rgba(0,255,136,0.06);
+  }
+
+  .vs { color:rgba(232,244,253,0.6);font-size:1.2rem;padding:0 4px; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="phase-header">
+    <div class="phase-badge">⚠ CLASIFICADO — SOLO PARA COMANDANTES DE ÉLITE ⚠</div>
+    <h1>DESAFÍO DEL <span>CAPITÁN</span></h1>
+    <p class="phase-desc">Reto final combinado · Dificultad: ★★★★★ · Bonus exclusivo</p>
+  </div>
+
+  <div class="warning-box">
+    ⚡ <strong>MENSAJE DEL CAPITÁN ASTRÓNOVA:</strong><br>
+    Si has llegado hasta aquí, eres de los mejores matemáticos de la tripulación. Este desafío final pondrá a prueba todo lo que sabes sobre fracciones. Completa los tres módulos para desbloquear el código maestro y ser nombrado <strong>Héroe de la Misión Apolo-X</strong>.
+  </div>
+
+  <div class="progress-tracker">
+    <div class="pt-item" id="pt1">MÓDULO I</div>
+    <div class="pt-item" id="pt2">MÓDULO II</div>
+    <div class="pt-item" id="pt3">MÓDULO III</div>
+  </div>
+
+  <!-- MODULE I: Identify fraction types + ordering -->
+  <div class="challenge unlocked" id="chI">
+    <div class="ch-title">★ MÓDULO I — CLASIFICACIÓN AVANZADA</div>
+    <div class="ch-sub">Clasifica y ordena. Sin calculadora.</div>
+
+    <!-- Part 1: proper/improper -->
+    <div style="font-family:'Share Tech Mono',monospace;font-size:0.8rem;color:rgba(232,244,253,0.6);margin-bottom:10px;">
+      I.A · ¿Son propias (P) o impropias (I)? Escribe P o I.
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:16px;">
+      <div class="q-card"><div class="qn">01</div><div class="frac cyan"><div class="n">7</div><div class="d">5</div></div><input type="text" id="pi0" maxlength="1" placeholder="P/I"></div>
+      <div class="q-card"><div class="qn">02</div><div class="frac cyan"><div class="n">3</div><div class="d">8</div></div><input type="text" id="pi1" maxlength="1" placeholder="P/I"></div>
+      <div class="q-card"><div class="qn">03</div><div class="frac cyan"><div class="n">11</div><div class="d">11</div></div><input type="text" id="pi2" maxlength="1" placeholder="P/I"></div>
+      <div class="q-card"><div class="qn">04</div><div class="frac cyan"><div class="n">2</div><div class="d">9</div></div><input type="text" id="pi3" maxlength="1" placeholder="P/I"></div>
+    </div>
+
+    <!-- Part 2: ordering -->
+    <div style="font-family:'Share Tech Mono',monospace;font-size:0.8rem;color:rgba(232,244,253,0.6);margin:16px 0 10px;">
+      I.B · Ordena estas fracciones de MENOR a MAYOR (mismo denominador). Escribe los numeradores en orden.
+    </div>
+    <div class="q-card" style="flex-direction:column;align-items:flex-start;gap:10px;">
+      <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;">
+        <div class="frac gold"><div class="n">5</div><div class="d">9</div></div>
+        <div class="frac gold"><div class="n">2</div><div class="d">9</div></div>
+        <div class="frac gold"><div class="n">8</div><div class="d">9</div></div>
+        <div class="frac gold"><div class="n">1</div><div class="d">9</div></div>
+        <div class="frac gold"><div class="n">7</div><div class="d">9</div></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-family:'Share Tech Mono',monospace;font-size:0.85rem;">
+        <span style="color:rgba(232,244,253,0.5)">Orden:</span>
+        <input type="number" id="ord0" style="width:60px;" placeholder="?"><span class="vs">&lt;</span>
+        <input type="number" id="ord1" style="width:60px;" placeholder="?"><span class="vs">&lt;</span>
+        <input type="number" id="ord2" style="width:60px;" placeholder="?"><span class="vs">&lt;</span>
+        <input type="number" id="ord3" style="width:60px;" placeholder="?"><span class="vs">&lt;</span>
+        <input type="number" id="ord4" style="width:60px;" placeholder="?">
+        <span style="color:rgba(232,244,253,0.4)">⁄ 9</span>
+      </div>
+    </div>
+
+    <button class="check-btn" onclick="checkModI()">▶ VERIFICAR MÓDULO I</button>
+    <div class="feedback" id="fbI"></div>
+    <div class="code-reveal" id="revI" style="background:rgba(0,255,136,0.04);border-color:rgba(0,255,136,0.5);">
+      <div class="clabel" style="color:var(--safe-green)">✓ MÓDULO I COMPLETADO</div>
+      <p style="color:rgba(232,244,253,0.7)">¡Excelente! Continúa con el Módulo II →</p>
+    </div>
+  </div>
+
+  <!-- MODULE II: Equivalentes + simplificación combinadas -->
+  <div class="challenge locked" id="chII">
+    <div class="ch-title">★★ MÓDULO II — FRACCIONES SECRETAS</div>
+    <div class="ch-sub">Encuentra el número oculto (?) en cada fracción equivalente. Simplifica cuando se pida.</div>
+
+    <button class="hint-btn" onclick="toggleHint('hII')">💡 PISTA</button>
+    <div class="hint-text" id="hII">
+      Si dos fracciones son equivalentes: a/b = c/d → a×d = b×c (productos cruzados).<br>
+      Despeja el valor desconocido usando esta propiedad.
+    </div>
+
+    <div id="eqGrid" style="margin-top:14px;"></div>
+
+    <!-- Bonus: simplify chain -->
+    <div style="margin-top:18px;font-family:'Share Tech Mono',monospace;font-size:0.8rem;color:rgba(232,244,253,0.6);margin-bottom:10px;">
+      II.B · Simplifica esta fracción en dos pasos. Primero por 2, luego por 3. ¿Cuál es el resultado final?
+    </div>
+    <div class="q-card" style="gap:12px;flex-wrap:wrap;">
+      <div class="frac red"><div class="n">48</div><div class="d">72</div></div>
+      <span style="color:rgba(232,244,253,0.4);font-family:'Share Tech Mono',monospace;">÷2 →</span>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:2px;">
+        <input type="number" id="step1n" style="width:65px;" placeholder="?">
+        <div style="height:2px;background:rgba(232,244,253,0.4);width:65px;"></div>
+        <input type="number" id="step1d" style="width:65px;" placeholder="?">
+      </div>
+      <span style="color:rgba(232,244,253,0.4);font-family:'Share Tech Mono',monospace;">÷3 →</span>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:2px;">
+        <input type="number" id="step2n" style="width:65px;" placeholder="?">
+        <div style="height:2px;background:rgba(232,244,253,0.4);width:65px;"></div>
+        <input type="number" id="step2d" style="width:65px;" placeholder="?">
+      </div>
+    </div>
+
+    <button class="check-btn" onclick="checkModII()">▶ VERIFICAR MÓDULO II</button>
+    <div class="feedback" id="fbII"></div>
+    <div class="code-reveal" id="revII" style="background:rgba(0,255,136,0.04);border-color:rgba(0,255,136,0.5);">
+      <div class="clabel" style="color:var(--safe-green)">✓ MÓDULO II COMPLETADO</div>
+      <p style="color:rgba(232,244,253,0.7)">¡Asombroso! Solo queda el Módulo III →</p>
+    </div>
+  </div>
+
+  <!-- MODULE III: Big combined problems -->
+  <div class="challenge locked" id="chIII">
+    <div class="ch-title">★★★ MÓDULO III — PROTOCOLO OMEGA</div>
+    <div class="ch-sub">Problemas combinados. Piensa antes de calcular.</div>
+
+    <button class="hint-btn" onclick="toggleHint('hIII')">💡 PISTA FINAL</button>
+    <div class="hint-text" id="hIII">
+      Lee cada problema con calma. Puede que necesites calcular la fracción de una cantidad Y luego sumar los resultados.
+    </div>
+
+    <!-- Problem 1 -->
+    <div class="q-card" style="flex-direction:column;align-items:flex-start;gap:10px;">
+      <div style="font-family:'Share Tech Mono',monospace;font-size:0.78rem;color:var(--purple);">PROBLEMA 01</div>
+      <div style="line-height:1.8;font-size:0.92rem;color:rgba(232,244,253,0.85);">
+        La nave lleva 360 unidades de comida. Los astronautas consumieron
+        <span class="frac cyan" style="display:inline-flex;font-size:0.9rem;vertical-align:middle;margin:0 4px;"><span class="n">2</span><span class="d">9</span></span>
+        el primer día y
+        <span class="frac cyan" style="display:inline-flex;font-size:0.9rem;vertical-align:middle;margin:0 4px;"><span class="n">3</span><span class="d">9</span></span>
+        el segundo día.
+        ¿Cuántas unidades consumieron en total los dos días?
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;font-family:'Share Tech Mono',monospace;">
+        <span style="color:rgba(232,244,253,0.5)">Total consumido:</span>
+        <input type="number" id="p1" placeholder="?" style="width:90px;">
+        <span style="color:rgba(232,244,253,0.5)">unidades</span>
+      </div>
+    </div>
+
+    <!-- Problem 2 -->
+    <div class="q-card" style="flex-direction:column;align-items:flex-start;gap:10px;">
+      <div style="font-family:'Share Tech Mono',monospace;font-size:0.78rem;color:var(--purple);">PROBLEMA 02</div>
+      <div style="line-height:1.8;font-size:0.92rem;color:rgba(232,244,253,0.85);">
+        El oxígeno de la nave se mide en fracciones del depósito total. Quedan
+        <span class="frac red" style="display:inline-flex;font-size:0.9rem;vertical-align:middle;margin:0 4px;"><span class="n">12</span><span class="d">16</span></span>
+        del depósito. Simplifica esta fracción para saber qué fracción en términos más simples representa el oxígeno restante.
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:2px;">
+          <input type="number" id="p2n" style="width:65px;" placeholder="?">
+          <div style="height:2px;background:rgba(232,244,253,0.4);width:65px;"></div>
+          <input type="number" id="p2d" style="width:65px;" placeholder="?">
+        </div>
+        <span style="font-family:'Share Tech Mono',monospace;font-size:0.75rem;color:rgba(232,244,253,0.4);">(fracción simplificada)</span>
+      </div>
+    </div>
+
+    <!-- Problem 3 - hardest -->
+    <div class="q-card" style="flex-direction:column;align-items:flex-start;gap:10px;">
+      <div style="font-family:'Share Tech Mono',monospace;font-size:0.78rem;color:var(--purple);">PROBLEMA 03 — NIVEL MÁXIMO</div>
+      <div style="line-height:1.8;font-size:0.92rem;color:rgba(232,244,253,0.85);">
+        Hay 240 estrellas cartografiadas. El equipo A cartografió
+        <span class="frac gold" style="display:inline-flex;font-size:0.9rem;vertical-align:middle;margin:0 4px;"><span class="n">1</span><span class="d">4</span></span>
+        del total. El equipo B cartografió
+        <span class="frac gold" style="display:inline-flex;font-size:0.9rem;vertical-align:middle;margin:0 4px;"><span class="n">3</span><span class="d">8</span></span>
+        del total.
+        ¿Cuántas estrellas cartografió cada equipo? ¿Cuántas quedan por cartografiar?
+      </div>
+      <div style="display:flex;gap:16px;flex-wrap:wrap;font-family:'Share Tech Mono',monospace;font-size:0.82rem;color:rgba(232,244,253,0.6);">
+        <div style="display:flex;align-items:center;gap:6px;">
+          Equipo A: <input type="number" id="p3a" style="width:75px;" placeholder="?"> estrellas
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          Equipo B: <input type="number" id="p3b" style="width:75px;" placeholder="?"> estrellas
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          Quedan: <input type="number" id="p3c" style="width:75px;" placeholder="?"> estrellas
+        </div>
+      </div>
+    </div>
+
+    <button class="check-btn" onclick="checkModIII()">▶ VERIFICAR MÓDULO FINAL</button>
+    <div class="feedback" id="fbIII"></div>
+
+    <!-- FINAL VICTORY -->
+    <div class="code-reveal" id="revFinal">
+      <div class="clabel">🏆 MISIÓN APOLO-X COMPLETADA — HÉROE GALÁCTICO</div>
+      <div class="cnum">9999</div>
+      <div class="star-score">
+        <span class="star on" id="s1">⭐</span>
+        <span class="star on" id="s2">⭐</span>
+        <span class="star on" id="s3">⭐</span>
+      </div>
+      <div class="victory-text">
+        ¡<strong>EXTRAORDINARIO</strong>! Has completado el Desafío del Capitán.<br>
+        Has demostrado un dominio excepcional de las fracciones y has salvado a la tripulación.<br>
+        La tierra ya está a la vista. <strong>¡Bienvenido de vuelta, héroe!</strong> 🚀🌍
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function toggleHint(id) {
+  const el = document.getElementById(id);
+  el.style.display = el.style.display === 'block' ? 'none' : 'block';
+}
+
+// MODULE I
+const piAnswers = ['I','P','I','P'];
+const ordAnswers = [1,2,5,7,8];
+
+function checkModI() {
+  let ok = true;
+  // P/I
+  piAnswers.forEach((a,i) => {
+    const v = document.getElementById('pi'+i).value.toUpperCase().trim();
+    const correct = v === a;
+    document.getElementById('pi'+i).className = correct ? 'correct' : 'wrong';
+    if (!correct) ok = false;
+  });
+  // ordering
+  ordAnswers.forEach((a,i) => {
+    const v = parseInt(document.getElementById('ord'+i).value);
+    const correct = v === a;
+    document.getElementById('ord'+i).className = correct ? 'correct' : 'wrong';
+    if (!correct) ok = false;
+  });
+
+  const fb = document.getElementById('fbI');
+  if (ok) {
+    fb.className = 'feedback ok';
+    fb.textContent = '✓ ¡Perfecto! Módulo I superado.';
+    document.getElementById('revI').style.display = 'block';
+    document.getElementById('pt1').classList.add('done');
+    document.getElementById('chII').classList.remove('locked');
+    document.getElementById('chII').classList.add('unlocked');
+    buildEqGrid();
+  } else {
+    fb.className = 'feedback err';
+    fb.textContent = '✗ Revisa tus respuestas. Recuerda: propia = numerador < denominador.';
+  }
+}
+
+// MODULE II
+const eqData = [
+  { known: [3,4], unknownPos:'right-num', unknownOver: 8, ans: 6 },  // 3/4 = ?/8 → 6
+  { known: [5,3], unknownPos:'right-den', unknownOver: 10, ans: 6 }, // 5/3 = 10/? → 6
+  { known: [2,7], unknownPos:'right-num', unknownOver: 21, ans: 6 }, // 2/7 = ?/21 → 6
+];
+
+function buildEqGrid() {
+  const g = document.getElementById('eqGrid');
+  g.innerHTML = '';
+  const problems = [
+    { text: '3/4 = ?/8', idn:'eq0', ans:6 },
+    { text: '5/3 = 10/?', idn:'eq1', ans:6 },
+    { text: '2/7 = ?/21', idn:'eq2', ans:6 },
+  ];
+  // render them visually
+  const fracs = [
+    { ln:3,ld:4, rn:'?',rd:8 },
+    { ln:5,ld:3, rn:10,rd:'?' },
+    { ln:2,ld:7, rn:'?',rd:21 },
+  ];
+  const ids = ['eq0','eq1','eq2'];
+  const ans = [6,6,6];
+
+  fracs.forEach((f,i) => {
+    const div = document.createElement('div');
+    div.className = 'q-card';
+    div.style.gap='12px';
+    const makeF = (n,d,col) => `<div class="frac ${col}"><div class="n">${n}</div><div class="d">${d}</div></div>`;
+    div.innerHTML = `
+      <div class="qn">II.${i+1}</div>
+      ${makeF(f.ln,f.ld,'cyan')}
+      <span style="color:rgba(232,244,253,0.4);font-family:'Share Tech Mono',monospace">=</span>
+      ${makeF(f.rn==='?'?'<input type="number" id="'+ids[i]+'" style="width:55px;background:rgba(155,89,255,0.1);border:1px solid rgba(155,89,255,0.4);border-radius:4px;padding:4px;color:var(--star-white);font-family:\'Share Tech Mono\',monospace;font-size:0.95rem;text-align:center;" placeholder="?">':f.rn, f.rd==='?'?'<input type="number" id="'+ids[i]+'" style="width:55px;background:rgba(155,89,255,0.1);border:1px solid rgba(155,89,255,0.4);border-radius:4px;padding:4px;color:var(--star-white);font-family:\'Share Tech Mono\',monospace;font-size:0.95rem;text-align:center;" placeholder="?">':f.rd,'red')}`;
+    g.appendChild(div);
+  });
+}
+
+function checkModII() {
+  const ans = [6,6,6];
+  const ids = ['eq0','eq1','eq2'];
+  let ok = true;
+  ids.forEach((id,i) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const v = parseInt(el.value);
+    const correct = v === ans[i];
+    el.style.borderColor = correct ? 'var(--safe-green)' : 'var(--alert-red)';
+    el.style.color = correct ? 'var(--safe-green)' : 'var(--alert-red)';
+    if (!correct) ok = false;
+  });
+  // chain simplify: 48/72 ÷2 = 24/36; ÷3 = 8/12
+  const s1n = parseInt(document.getElementById('step1n').value);
+  const s1d = parseInt(document.getElementById('step1d').value);
+  const s2n = parseInt(document.getElementById('step2n').value);
+  const s2d = parseInt(document.getElementById('step2d').value);
+  const step1ok = s1n===24 && s1d===36;
+  const step2ok = s2n===8 && s2d===12;
+  document.getElementById('step1n').className = step1ok ? 'correct' : 'wrong';
+  document.getElementById('step1d').className = step1ok ? 'correct' : 'wrong';
+  document.getElementById('step2n').className = step2ok ? 'correct' : 'wrong';
+  document.getElementById('step2d').className = step2ok ? 'correct' : 'wrong';
+  if (!step1ok || !step2ok) ok = false;
+
+  const fb = document.getElementById('fbII');
+  if (ok) {
+    fb.className = 'feedback ok';
+    fb.textContent = '✓ ¡Todas las fracciones secretas reveladas! Módulo II superado.';
+    document.getElementById('revII').style.display = 'block';
+    document.getElementById('pt2').classList.add('done');
+    document.getElementById('chIII').classList.remove('locked');
+    document.getElementById('chIII').classList.add('unlocked');
+  } else {
+    fb.className = 'feedback err';
+    fb.textContent = '✗ Algún valor es incorrecto. Comprueba los productos cruzados.';
+  }
+}
+
+// MODULE III
+function gcd(a,b){return b===0?a:gcd(b,a%b);}
+
+function checkModIII() {
+  let ok = true;
+
+  // P1: 360 * (2/9 + 3/9) = 360 * 5/9 = 200
+  const p1 = parseInt(document.getElementById('p1').value);
+  const p1ok = p1 === 200;
+  document.getElementById('p1').className = p1ok ? 'correct' : 'wrong';
+  if (!p1ok) ok = false;
+
+  // P2: 12/16 simplified = 3/4
+  const p2n = parseInt(document.getElementById('p2n').value);
+  const p2d = parseInt(document.getElementById('p2d').value);
+  const p2ok = p2n===3 && p2d===4;
+  document.getElementById('p2n').className = p2ok ? 'correct' : 'wrong';
+  document.getElementById('p2d').className = p2ok ? 'correct' : 'wrong';
+  if (!p2ok) ok = false;
+
+  // P3: A = 1/4 * 240 = 60; B = 3/8 * 240 = 90; remain = 240 - 60 - 90 = 90
+  const p3a = parseInt(document.getElementById('p3a').value);
+  const p3b = parseInt(document.getElementById('p3b').value);
+  const p3c = parseInt(document.getElementById('p3c').value);
+  const p3ok = p3a===60 && p3b===90 && p3c===90;
+  document.getElementById('p3a').className = p3ok ? 'correct' : 'wrong';
+  document.getElementById('p3b').className = p3ok ? 'correct' : 'wrong';
+  document.getElementById('p3c').className = p3ok ? 'correct' : 'wrong';
+  if (!p3ok) ok = false;
+
+  const fb = document.getElementById('fbIII');
+  if (ok) {
+    fb.className = 'feedback ok';
+    fb.textContent = '✓ ¡INCREÍBLE! Has completado el Protocolo Omega. ¡Misión cumplida!';
+    document.getElementById('revFinal').style.display = 'block';
+    document.getElementById('pt3').classList.add('done');
+    localStorage.setItem('apolo_phase4', '9999');
+    // Stars animation
+    setTimeout(() => { ['s1','s2','s3'].forEach(id => document.getElementById(id).classList.add('on')); }, 300);
+  } else {
+    fb.className = 'feedback err';
+    fb.textContent = '✗ Revisa los problemas. Pista: en el P01 suma primero las fracciones, luego calcula la cantidad.';
+  }
+}
+</script>
+</body>
+</html>

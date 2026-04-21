@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FASE 01 — Módulo de Acceso · Apolo-X</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=Exo+2:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --space-black: #030712;
+    --plasma-cyan: #00d4ff;
+    --alert-red: #ff3b3b;
+    --mission-gold: #ffd700;
+    --safe-green: #00ff88;
+    --star-white: #e8f4fd;
+    --panel-bg: rgba(0,212,255,0.05);
+    --border-glow: rgba(0,212,255,0.3);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background: var(--space-black);
+    color: var(--star-white);
+    font-family: 'Exo 2', sans-serif;
+    min-height: 100vh;
+  }
+  body::before {
+    content:''; position:fixed; inset:0;
+    background-image:
+      radial-gradient(1px 1px at 8% 20%, white 0%, transparent 100%),
+      radial-gradient(1px 1px at 30% 55%, rgba(255,255,255,0.7) 0%, transparent 100%),
+      radial-gradient(1.5px 1.5px at 55% 12%, white 0%, transparent 100%),
+      radial-gradient(1px 1px at 72% 40%, rgba(0,212,255,0.7) 0%, transparent 100%),
+      radial-gradient(1px 1px at 88% 70%, white 0%, transparent 100%),
+      radial-gradient(1px 1px at 18% 80%, rgba(255,255,255,0.6) 0%, transparent 100%),
+      radial-gradient(1px 1px at 93% 25%, rgba(255,215,0,0.5) 0%, transparent 100%),
+      radial-gradient(1px 1px at 63% 68%, white 0%, transparent 100%);
+    pointer-events:none; z-index:0;
+  }
+  .container { position:relative; z-index:1; max-width:860px; margin:0 auto; padding:20px; }
+
+  /* HEADER */
+  .phase-header { padding:30px 0 20px; border-bottom:1px solid var(--border-glow); margin-bottom:28px; }
+  .phase-badge { font-family:'Share Tech Mono',monospace; font-size:11px; color:var(--plasma-cyan); letter-spacing:3px; margin-bottom:8px; }
+  h1 { font-family:'Orbitron',monospace; font-size:clamp(1.5rem,4.5vw,2.4rem); font-weight:900; text-shadow:0 0 25px rgba(0,212,255,0.4); }
+  h1 span { color:var(--plasma-cyan); }
+  .phase-desc { margin-top:10px; font-size:0.9rem; color:rgba(232,244,253,0.6); font-family:'Share Tech Mono',monospace; }
+
+  /* SHIP HEALTH */
+  .ship-status {
+    background: rgba(255,59,59,0.04);
+    border:1px solid rgba(255,59,59,0.25);
+    border-radius:12px; padding:18px 22px; margin:20px 0;
+    transition: all 0.5s;
+  }
+  .ship-status.warn { border-color:rgba(255,140,0,0.5); background:rgba(255,140,0,0.06); }
+  .ship-status.danger { border-color:rgba(255,59,59,0.6); background:rgba(255,59,59,0.08); animation:dpulse 1.5s ease-in-out infinite; }
+  .ship-status.critical { border-color:rgba(255,59,59,0.9); background:rgba(255,59,59,0.14); animation:dpulse 0.7s ease-in-out infinite; }
+  @keyframes dpulse { 0%,100%{box-shadow:0 0 0 rgba(255,59,59,0)} 50%{box-shadow:0 0 25px rgba(255,59,59,0.3)} }
+
+  .status-row { display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+  .ship-icon { font-size:2.4rem; transition:all 0.5s; }
+  .health-col { flex:1; min-width:200px; }
+  .health-label { font-family:'Share Tech Mono',monospace; font-size:0.7rem; letter-spacing:2px; margin-bottom:6px; display:flex; justify-content:space-between; }
+  .hl-title { color:var(--alert-red); }
+  .health-bar { height:16px; background:rgba(255,255,255,0.08); border-radius:8px; overflow:hidden; border:1px solid rgba(255,59,59,0.2); }
+  .health-fill {
+    height:100%; border-radius:8px;
+    background: linear-gradient(90deg,#ff3b3b 0%,#ff8c00 40%,#ffd700 70%,#00ff88 100%);
+    background-size:400% 100%;
+    transition: width 0.8s ease, background-position 0.8s ease;
+    box-shadow: 0 0 10px rgba(0,255,136,0.3);
+  }
+  .lives-row { display:flex; gap:7px; margin-top:8px; }
+  .life { font-size:1.3rem; transition:all 0.4s; }
+  .life.lost { opacity:0.12; transform:scale(0.6); filter:grayscale(1); }
+
+  /* ALERT OVERLAY */
+  .alert-overlay {
+    display:none; position:fixed; inset:0;
+    background:rgba(0,0,0,0.8);
+    z-index:9999; align-items:center; justify-content:center; padding:20px;
+  }
+  .alert-overlay.show { display:flex; }
+
+  .alert-box {
+    background: #050d1a;
+    border:2px solid var(--alert-red);
+    border-radius:16px;
+    padding:36px 40px;
+    max-width:500px; width:100%;
+    text-align:center;
+    animation: alertPop 0.4s cubic-bezier(0.34,1.56,0.64,1);
+    box-shadow: 0 0 80px rgba(255,59,59,0.4), inset 0 0 50px rgba(255,0,0,0.04);
+    position:relative;
+    overflow:hidden;
+  }
+  .alert-box::before {
+    content:'';position:absolute;top:0;left:0;right:0;height:3px;
+    background:linear-gradient(90deg,transparent,var(--alert-red),transparent);
+  }
+  @keyframes alertPop { from{transform:scale(0.5) rotate(-5deg);opacity:0} to{transform:scale(1) rotate(0);opacity:1} }
+
+  .alert-icon-big { font-size:4rem; margin-bottom:8px; display:block; animation:wobble 0.5s ease infinite alternate; }
+  @keyframes wobble { from{transform:rotate(-10deg) scale(0.95)} to{transform:rotate(10deg) scale(1.05)} }
+
+  .alert-title { font-family:'Orbitron',monospace; font-size:1.2rem; font-weight:900; color:var(--alert-red); letter-spacing:2px; margin-bottom:14px; text-shadow:0 0 20px rgba(255,59,59,0.6); }
+  .alert-msg { font-family:'Share Tech Mono',monospace; font-size:0.88rem; color:rgba(232,244,253,0.85); line-height:1.9; margin-bottom:16px; }
+  .alert-msg .hl { color:var(--alert-red); font-weight:bold; }
+  .alert-msg .hg { color:var(--mission-gold); }
+  .alert-lives-row { display:flex; justify-content:center; gap:10px; margin:12px 0 20px; font-size:1.6rem; }
+
+  .dismiss-btn {
+    padding:12px 32px; background:transparent;
+    border:1.5px solid var(--alert-red); color:var(--alert-red);
+    font-family:'Orbitron',monospace; font-size:0.8rem; letter-spacing:2px;
+    cursor:pointer; border-radius:8px; transition:all 0.2s;
+  }
+  .dismiss-btn:hover { background:var(--alert-red); color:white; }
+
+  .gameover-box { border-color:#ff0000; box-shadow:0 0 100px rgba(255,0,0,0.7), inset 0 0 80px rgba(255,0,0,0.06); }
+  .gameover-box .alert-title { color:#ff4444; font-size:1.5rem; }
+
+  .retry-btn {
+    display:block; margin:12px auto 0;
+    padding:12px 32px; background:var(--plasma-cyan); border:none;
+    color:var(--space-black); font-family:'Orbitron',monospace; font-size:0.8rem;
+    letter-spacing:2px; cursor:pointer; border-radius:8px; transition:all 0.2s;
+  }
+  .retry-btn:hover { transform:scale(1.05); box-shadow:0 0 20px var(--plasma-cyan); }
+
+  /* STORY */
+  .story-box {
+    background:var(--panel-bg); border:1px solid rgba(0,212,255,0.2);
+    border-left:4px solid var(--plasma-cyan);
+    border-radius:8px; padding:18px 22px; margin:20px 0;
+    font-size:0.9rem; line-height:1.8; color:rgba(232,244,253,0.85);
+  }
+  .story-box strong { color:var(--plasma-cyan); }
+
+  /* PUZZLE SECTIONS */
+  .puzzle-section {
+    margin:24px 0; background:rgba(0,0,0,0.3);
+    border:1px solid rgba(0,212,255,0.15);
+    border-radius:12px; padding:22px; transition:all 0.4s;
+  }
+  .puzzle-section.locked { opacity:0.3; pointer-events:none; }
+  .puzzle-section.unlocked { opacity:1; pointer-events:all; }
+
+  .puzzle-title { font-family:'Orbitron',monospace; font-size:0.85rem; color:var(--plasma-cyan); letter-spacing:2px; margin-bottom:4px; }
+  .puzzle-subtitle { font-family:'Share Tech Mono',monospace; font-size:0.77rem; color:rgba(232,244,253,0.45); margin-bottom:16px; line-height:1.6; }
+
+  /* CLASSIFY GRID */
+  .classify-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(125px,1fr)); gap:12px; margin:14px 0; }
+  .frac-card {
+    background:rgba(0,0,0,0.4); border:1.5px solid rgba(0,212,255,0.2);
+    border-radius:10px; padding:16px 10px; text-align:center;
+    display:flex; flex-direction:column; align-items:center; gap:10px; transition:all 0.25s;
+  }
+  .frac-card.correct-state { border-color:var(--safe-green); background:rgba(0,255,136,0.06); }
+  .frac-card.wrong-state { border-color:var(--alert-red); animation:cshake 0.35s ease; }
+  @keyframes cshake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+
+  .frac-display { display:inline-flex; flex-direction:column; align-items:center; font-family:'Share Tech Mono',monospace; font-size:1.5rem; line-height:1.1; }
+  .frac-display .fn { border-bottom:2px solid currentColor; padding:0 8px; }
+  .frac-display .fd { padding:0 8px; }
+
+  .pi-buttons { display:flex; gap:6px; }
+  .pi-btn {
+    padding:6px 13px; border-radius:5px;
+    font-family:'Orbitron',monospace; font-size:0.75rem; letter-spacing:1px;
+    cursor:pointer; transition:all 0.15s; border:1.5px solid;
+  }
+  .pi-btn.p-btn { border-color:var(--plasma-cyan); color:var(--plasma-cyan); background:transparent; }
+  .pi-btn.p-btn:hover { background:rgba(0,212,255,0.15); }
+  .pi-btn.p-btn.sel { background:var(--plasma-cyan); color:var(--space-black); }
+  .pi-btn.i-btn { border-color:var(--mission-gold); color:var(--mission-gold); background:transparent; }
+  .pi-btn.i-btn:hover { background:rgba(255,215,0,0.1); }
+  .pi-btn.i-btn.sel { background:var(--mission-gold); color:var(--space-black); }
+
+  .card-res { font-family:'Share Tech Mono',monospace; font-size:0.78rem; min-height:16px; }
+  .card-res.ok { color:var(--safe-green); }
+  .card-res.err { color:var(--alert-red); }
+
+  /* PROGRESS DOTS */
+  .prog-dots { display:flex; gap:8px; margin:10px 0 14px; flex-wrap:wrap; }
+  .pdot { width:10px; height:10px; border-radius:50%; background:rgba(255,255,255,0.1); border:1px solid rgba(0,212,255,0.3); transition:all 0.3s; }
+  .pdot.done { background:var(--safe-green); box-shadow:0 0 8px var(--safe-green); border-color:var(--safe-green); }
+
+  /* ORDERING */
+  .ordering-problem {
+    background:rgba(0,0,0,0.35); border:1px solid rgba(0,212,255,0.12);
+    border-radius:10px; padding:18px; margin:12px 0;
+  }
+  .order-head { font-family:'Share Tech Mono',monospace; font-size:0.72rem; color:var(--plasma-cyan); letter-spacing:2px; margin-bottom:6px; }
+  .order-diff { font-family:'Share Tech Mono',monospace; font-size:0.7rem; color:rgba(255,215,0,0.6); margin-bottom:12px; }
+
+  .fracs-shown {
+    display:flex; gap:12px; flex-wrap:wrap; align-items:center;
+    padding:12px 14px; background:rgba(0,0,0,0.25);
+    border-radius:8px; border:1px dashed rgba(0,212,255,0.12);
+    margin-bottom:14px;
+  }
+  .frac-chip {
+    display:inline-flex; flex-direction:column; align-items:center;
+    font-family:'Share Tech Mono',monospace; font-size:1.05rem; line-height:1.1;
+    padding:6px 10px; background:rgba(0,212,255,0.07);
+    border:1px solid rgba(0,212,255,0.25); border-radius:6px;
+  }
+  .frac-chip .fcn { border-bottom:2px solid var(--plasma-cyan); padding:0 4px; color:var(--plasma-cyan); }
+  .frac-chip .fcd { padding:0 4px; color:rgba(232,244,253,0.65); }
+
+  .order-row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:4px; }
+  .ord-slot { display:flex; flex-direction:column; align-items:center; }
+  .oi-n, .oi-d {
+    background:rgba(0,212,255,0.06); border:1px solid rgba(0,212,255,0.3);
+    padding:6px; color:var(--star-white); font-family:'Share Tech Mono',monospace;
+    font-size:0.95rem; width:54px; text-align:center; transition:all 0.2s;
+  }
+  .oi-n { border-radius:6px 6px 0 0; border-bottom:none; }
+  .oi-d { border-radius:0 0 6px 6px; border-top:none; }
+  .oi-line { height:2px; background:rgba(232,244,253,0.4); width:54px; }
+  .oi-n:focus, .oi-d:focus { outline:none; border-color:var(--plasma-cyan); }
+  .oi-n.ok, .oi-d.ok { border-color:var(--safe-green); color:var(--safe-green); }
+  .oi-n.err, .oi-d.err { border-color:var(--alert-red); color:var(--alert-red); }
+  .lt-sym { color:rgba(232,244,253,0.35); font-size:1.3rem; font-family:'Share Tech Mono',monospace; }
+
+  /* BUTTONS */
+  .check-btn {
+    margin-top:18px; padding:12px 28px; background:transparent;
+    border:1px solid var(--plasma-cyan); color:var(--plasma-cyan);
+    font-family:'Orbitron',monospace; font-size:0.78rem; letter-spacing:2px;
+    cursor:pointer; border-radius:6px; transition:all 0.2s;
+  }
+  .check-btn:hover { background:var(--plasma-cyan); color:var(--space-black); }
+
+  .section-fb { margin-top:12px; font-family:'Share Tech Mono',monospace; font-size:0.83rem; min-height:18px; }
+  .section-fb.ok { color:var(--safe-green); }
+  .section-fb.err { color:var(--alert-red); }
+
+  /* CODE REVEAL */
+  .code-reveal {
+    display:none; margin-top:22px; padding:24px;
+    background:rgba(0,255,136,0.05); border:1px solid var(--safe-green);
+    border-radius:12px; text-align:center; animation:rIn 0.6s ease;
+  }
+  @keyframes rIn { from{opacity:0;transform:scale(0.94)} to{opacity:1;transform:scale(1)} }
+  .code-reveal .clabel { font-family:'Share Tech Mono',monospace; font-size:0.72rem; color:var(--safe-green); letter-spacing:3px; margin-bottom:12px; }
+  .code-reveal .cnum { font-family:'Orbitron',monospace; font-size:3.2rem; font-weight:900; color:var(--safe-green); text-shadow:0 0 30px rgba(0,255,136,0.5); letter-spacing:8px; }
+  .code-reveal p { margin-top:12px; font-size:0.85rem; color:rgba(232,244,253,0.7); }
+
+  /* HINT */
+  .hint-btn {
+    background:transparent; border:1px solid rgba(255,215,0,0.3);
+    color:var(--mission-gold); font-family:'Share Tech Mono',monospace;
+    font-size:0.75rem; padding:5px 12px; border-radius:4px; cursor:pointer;
+    letter-spacing:1px; margin-bottom:8px; transition:all 0.2s; display:inline-block;
+  }
+  .hint-text {
+    display:none; margin-top:8px; padding:12px;
+    background:rgba(255,215,0,0.04); border:1px dashed rgba(255,215,0,0.2);
+    border-radius:6px; font-family:'Share Tech Mono',monospace;
+    font-size:0.8rem; color:rgba(255,215,0,0.8); line-height:1.7;
+  }
+
+  /* SCANLINE */
+  @keyframes scan { 0%{transform:translateY(-100%)} 100%{transform:translateY(100vh)} }
+  .scanline { position:fixed;top:0;left:0;right:0;height:2px;background:linear-gradient(transparent,rgba(0,212,255,0.04),transparent);animation:scan 8s linear infinite;pointer-events:none;z-index:100; }
+
+  /* SCREEN FX */
+  @keyframes sshake { 0%,100%{transform:translate(0)} 15%{transform:translate(-5px,-3px) rotate(-0.5deg)} 30%{transform:translate(5px,3px) rotate(0.5deg)} 45%{transform:translate(-4px,0) rotate(-0.3deg)} 60%{transform:translate(4px,-2px) rotate(0.3deg)} 75%{transform:translate(-2px,3px)} 90%{transform:translate(2px,-3px)} }
+  body.shaking { animation:sshake 0.6s ease; }
+  @keyframes rflash { 0%,100%{background-color:transparent} 35%,65%{background-color:rgba(255,0,0,0.1)} }
+  body.flashing { animation:rflash 0.5s ease; }
+</style>
+</head>
+<body>
+<div class="scanline"></div>
+
+<div class="container">
+
+  <div class="phase-header">
+    <div class="phase-badge">▲ APOLO-X · FASE 01 / 04 ▲</div>
+    <h1>MÓDULO DE <span>ACCESO</span></h1>
+    <p class="phase-desc">Fracciones propias, impropias y ordenación · Dificultad: ★★☆☆ · Usa papel para calcular</p>
+  </div>
+
+  <!-- SHIP STATUS -->
+  <div class="ship-status" id="shipStatus">
+    <div class="status-row">
+      <div class="ship-icon" id="shipIcon">🚀</div>
+      <div class="health-col">
+        <div class="health-label">
+          <span class="hl-title">⚡ INTEGRIDAD DE ESCUDOS</span>
+          <span id="healthPct">100%</span>
+        </div>
+        <div class="health-bar"><div class="health-fill" id="hFill" style="width:100%;background-position:100% 50%;"></div></div>
+        <div class="lives-row" id="livesRow">
+          <span class="life">🛡️</span><span class="life">🛡️</span><span class="life">🛡️</span>
+          <span class="life">🛡️</span><span class="life">🛡️</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STORY -->
+  <div class="story-box">
+    🔐 <strong>SISTEMA DE SEGURIDAD ACTIVADO:</strong> Para desbloquear el módulo de control debes superar el sistema de identificación de fracciones de la nave APOLO-X. <strong>Cada error daña los escudos</strong>. Si los escudos caen al 0%, ¡la nave quedará destruida y nadie volverá a casa!
+  </div>
+
+  <!-- SECTION A -->
+  <div class="puzzle-section unlocked" id="secA">
+    <div class="puzzle-title">⬡ SECTOR A — IDENTIFICACIÓN DE FRACCIONES</div>
+    <div class="puzzle-subtitle">Pulsa P (propia: numerador &lt; denominador) o I (impropia: numerador ≥ denominador). ¡Cuidado con los errores!</div>
+    <div class="prog-dots" id="dotsA"></div>
+    <div class="classify-grid" id="classGrid"></div>
+    <div class="section-fb" id="fbA"></div>
+    <div class="code-reveal" id="revA">
+      <div class="clabel">✓ SECTOR A DESPEJADO</div>
+      <p>¡Escudos aguantando! Continúa con el Sector B →</p>
+    </div>
+  </div>
+
+  <!-- SECTION B -->
+  <div class="puzzle-section locked" id="secB">
+    <div class="puzzle-title">⬡ SECTOR B — RUTA DE NAVEGACIÓN</div>
+    <div class="puzzle-subtitle">Ordena cada grupo de fracciones de MENOR a MAYOR. Los denominadores son distintos — usa papel para comparar. Acepta cualquier fracción equivalente correcta.</div>
+
+    <button class="hint-btn" onclick="toggleHint('hB')">💡 PISTA DE EMERGENCIA</button>
+    <div class="hint-text" id="hB">
+      Para comparar fracciones con distinto denominador tienes dos opciones:<br>
+      • Busca un denominador común (MCM) y convierte las fracciones.<br>
+      • Divide: calcula el decimal de cada fracción (num ÷ den) y compáralos.<br>
+      Ejemplo: 1/3 ≈ 0.33 y 1/2 = 0.5, por tanto 1/3 &lt; 1/2
+    </div>
+
+    <div id="orderCont"></div>
+
+    <button class="check-btn" onclick="checkOrdering()">▶ VERIFICAR RUTA DE NAVEGACIÓN</button>
+    <div class="section-fb" id="fbB"></div>
+
+    <div class="code-reveal" id="revFinal">
+      <div class="clabel">✓ MÓDULO DE ACCESO DESBLOQUEADO · CÓDIGO DE FASE</div>
+      <div class="cnum">3347</div>
+      <p>¡Escudos restablecidos! Anota este código y comunícaselo al profesor para continuar con la Fase 02.</p>
+    </div>
+  </div>
+
+</div>
+
+<!-- ALERT OVERLAY -->
+<div class="alert-overlay" id="alertOverlay">
+  <div class="alert-box" id="alertBox">
+    <span class="alert-icon-big" id="aIcon">⚠️</span>
+    <div class="alert-title" id="aTitle">ALERTA</div>
+    <div class="alert-msg" id="aMsg"></div>
+    <div class="alert-lives-row" id="aLives"></div>
+    <button class="dismiss-btn" id="aDismiss" onclick="closeAlert()">▶ CONTINUAR MISIÓN</button>
+  </div>
+</div>
+
+<script>
+// ===== DAMAGE SYSTEM =====
+let lives = 5;
+const MAX_LIVES = 5;
+let gameOver = false;
+
+const ALERTS = [
+  {
+    icon: '⚡',
+    title: '¡IMPACTO EN ESCUDO FRONTAL!',
+    msg: `Un error de cálculo ha abierto una grieta en el <span class="hl">Escudo Frontal</span>. Los sistemas de reparación están trabajando pero el daño es real.<br><br>La nave ha sufrido el primer golpe. <span class="hg">No cometas más errores o la situación se volverá crítica.</span>`
+  },
+  {
+    icon: '🔥',
+    title: '¡DAÑO EN EL CASCO!',
+    msg: `¡Segundo impacto! Una fracción incorrecta ha causado una <span class="hl">fuga en el casco</span>. Se oye un crujido metálico. Las alarmas suenan.<br><br><span class="hg">Quedan 3 escudos. Piensa bien antes de responder.</span>`
+  },
+  {
+    icon: '💥',
+    title: '¡ALERTA MÁXIMA — SISTEMAS CRÍTICOS!',
+    msg: `¡<span class="hl">EL MOTOR DE RESERVA ESTÁ FALLANDO</span>! Las luces de emergencia parpadean en rojo. El oxígeno se escapa lentamente.<br><br><span class="hg">Solo quedan 2 escudos. Un error más y será muy peligroso.</span>`
+  },
+  {
+    icon: '🆘',
+    title: '¡ÚLTIMO ESCUDO ACTIVO!',
+    msg: `<span class="hl">¡PELIGRO EXTREMO!</span> La nave está al límite. Solo queda <strong>UN escudo</strong> protector. Si fallas una vez más, la APOLO-X quedará destruida y nadie volverá a la Tierra.<br><br><span class="hg">Comprueba MUY BIEN tu respuesta antes de enviarla.</span>`
+  },
+];
+
+function takeDamage() {
+  if (gameOver) return;
+  lives--;
+  updateShipUI();
+  screenFX();
+
+  if (lives <= 0) {
+    gameOver = true;
+    setTimeout(showGameOver, 300);
+    return;
+  }
+
+  const idx = MAX_LIVES - lives - 1;
+  const alert = ALERTS[Math.min(idx, ALERTS.length - 1)];
+  const livesHTML = Array.from({length:MAX_LIVES}, (_,i) => i < lives ? '🛡️' : '💀').join(' ');
+  openAlert(alert.icon, alert.title, alert.msg + `<br><br><span class="hg">Escudos restantes: <strong>${lives}/${MAX_LIVES}</strong></span>`, livesHTML, false);
+}
+
+function screenFX() {
+  document.body.classList.add('shaking','flashing');
+  setTimeout(() => document.body.classList.remove('shaking','flashing'), 700);
+}
+
+function updateShipUI() {
+  const pct = (lives / MAX_LIVES) * 100;
+  document.getElementById('hFill').style.width = pct + '%';
+  // shift gradient: 100% = full green, 0% = full red
+  document.getElementById('hFill').style.backgroundPosition = (pct) + '% 50%';
+  document.getElementById('healthPct').textContent = Math.round(pct) + '%';
+
+  const dots = document.getElementById('livesRow').children;
+  Array.from(dots).forEach((d,i) => d.classList.toggle('lost', i >= lives));
+
+  const status = document.getElementById('shipStatus');
+  const icon = document.getElementById('shipIcon');
+  status.className = 'ship-status';
+  if (lives <= 1) { status.classList.add('critical'); icon.textContent = '🛸'; icon.style.filter='drop-shadow(0 0 20px red)'; }
+  else if (lives <= 2) { status.classList.add('danger'); icon.textContent = '🛸'; icon.style.filter='drop-shadow(0 0 12px orange)'; }
+  else if (lives <= 3) { status.classList.add('warn'); icon.style.filter='drop-shadow(0 0 8px orange)'; }
+}
+
+function showGameOver() {
+  screenFX();
+  openAlert('💀', '¡NAVE APOLO-X DESTRUIDA!',
+    `<span class="hl">Demasiados errores de cálculo han destruido los escudos.</span><br><br>La nave se ha desintegrado en el espacio profundo. La tripulación no ha sobrevivido...<br><br><span class="hg">¿Te atreves a intentarlo de nuevo?</span>`,
+    '💀 💀 💀 💀 💀', true);
+}
+
+function openAlert(icon, title, msg, livesHTML, isGO) {
+  document.getElementById('aIcon').textContent = icon;
+  document.getElementById('aTitle').textContent = title;
+  document.getElementById('aMsg').innerHTML = msg;
+  document.getElementById('aLives').innerHTML = livesHTML;
+  const box = document.getElementById('alertBox');
+  box.className = isGO ? 'alert-box gameover-box' : 'alert-box';
+  document.getElementById('aDismiss').style.display = isGO ? 'none' : 'inline-block';
+
+  // Remove old retry btn if any
+  const old = document.getElementById('retryBtn');
+  if (old) old.remove();
+  if (isGO) {
+    const rb = document.createElement('button');
+    rb.id = 'retryBtn'; rb.className = 'retry-btn';
+    rb.textContent = '↺ REINICIAR MISIÓN';
+    rb.onclick = resetAll;
+    box.appendChild(rb);
+  }
+  document.getElementById('alertOverlay').classList.add('show');
+}
+
+function closeAlert() {
+  document.getElementById('alertOverlay').classList.remove('show');
+}
+
+function resetAll() {
+  lives = MAX_LIVES;
+  gameOver = false;
+  classifiedCount = 0;
+  updateShipUI();
+  document.getElementById('shipIcon').textContent = '🚀';
+  document.getElementById('shipIcon').style.filter = '';
+  closeAlert();
+  // Reset classify
+  document.querySelectorAll('.frac-card').forEach(c => {
+    c.className = 'frac-card';
+    c.querySelectorAll('.pi-btn').forEach(b => b.classList.remove('sel'));
+    c.querySelector('.card-res').textContent = '';
+  });
+  document.querySelectorAll('.pdot').forEach(d => d.className = 'pdot');
+  document.getElementById('fbA').textContent = '';
+  document.getElementById('fbA').className = 'section-fb';
+  document.getElementById('revA').style.display = 'none';
+  document.getElementById('secB').className = 'puzzle-section locked';
+  document.getElementById('fbB').textContent = '';
+  document.getElementById('revFinal').style.display = 'none';
+  document.querySelectorAll('.oi-n, .oi-d').forEach(i => {
+    i.value = ''; i.className = i.classList.contains('oi-n') ? 'oi-n' : 'oi-d';
+  });
+}
+
+// ===== SECTION A: CLASSIFY =====
+const classData = [
+  {n:3,d:7,t:'P'}, {n:9,d:4,t:'I'}, {n:5,d:5,t:'I'}, {n:1,d:8,t:'P'},
+  {n:11,d:6,t:'I'}, {n:4,d:9,t:'P'}, {n:7,d:7,t:'I'}, {n:13,d:10,t:'I'},
+];
+let classifiedCount = 0;
+
+function buildClassify() {
+  const grid = document.getElementById('classGrid');
+  const dotsEl = document.getElementById('dotsA');
+  classData.forEach((q,i) => {
+    const dot = document.createElement('div');
+    dot.className = 'pdot'; dot.id = 'dA'+i;
+    dotsEl.appendChild(dot);
+
+    const card = document.createElement('div');
+    card.className = 'frac-card'; card.id = 'cA'+i;
+    card.innerHTML = `
+      <div class="frac-display"><div class="fn">${q.n}</div><div class="fd">${q.d}</div></div>
+      <div class="pi-buttons">
+        <button class="pi-btn p-btn" onclick="pickPI(${i},'P')">P</button>
+        <button class="pi-btn i-btn" onclick="pickPI(${i},'I')">I</button>
+      </div>
+      <div class="card-res" id="rA${i}"></div>`;
+    grid.appendChild(card);
+  });
+}
+
+function pickPI(idx, ans) {
+  if (gameOver) return;
+  const card = document.getElementById('cA'+idx);
+  if (card.classList.contains('correct-state')) return;
+
+  const q = classData[idx];
+  card.querySelectorAll('.pi-btn').forEach(b => b.classList.remove('sel'));
+  card.querySelector(ans==='P' ? '.p-btn' : '.i-btn').classList.add('sel');
+
+  const res = document.getElementById('rA'+idx);
+  if (ans === q.t) {
+    card.classList.add('correct-state');
+    res.className = 'card-res ok';
+    res.textContent = ans==='P' ? '✓ Propia' : '✓ Impropia';
+    document.getElementById('dA'+idx).classList.add('done');
+    classifiedCount++;
+    if (classifiedCount === classData.length) {
+      setTimeout(() => {
+        document.getElementById('fbA').className = 'section-fb ok';
+        document.getElementById('fbA').textContent = '✓ ¡Todas clasificadas! Sector A completado.';
+        document.getElementById('revA').style.display = 'block';
+        document.getElementById('secB').className = 'puzzle-section unlocked';
+      }, 400);
+    }
+  } else {
+    card.classList.add('wrong-state');
+    res.className = 'card-res err';
+    res.textContent = '✗ Error';
+    setTimeout(() => card.classList.remove('wrong-state'), 450);
+    takeDamage();
+  }
+}
+
+// ===== SECTION B: ORDERING =====
+const orderData = [
+  {
+    label: 'CONSTELACIÓN ALFA',
+    diff: '★★☆ · Pista: denominador común 6',
+    fracs: [{n:1,d:2},{n:1,d:3},{n:1,d:6},{n:2,d:3}],
+    sorted: [{n:1,d:6},{n:1,d:3},{n:1,d:2},{n:2,d:3}],
+    // as decimals: 0.166, 0.333, 0.5, 0.666
+  },
+  {
+    label: 'CONSTELACIÓN BETA',
+    diff: '★★★ · Pista: denominador común 12',
+    fracs: [{n:3,d:4},{n:1,d:3},{n:5,d:6},{n:1,d:4}],
+    sorted: [{n:1,d:4},{n:1,d:3},{n:3,d:4},{n:5,d:6}],
+    // decimals: 0.25, 0.333, 0.75, 0.833
+  },
+  {
+    label: 'CONSTELACIÓN GAMMA (¡con impropias!)',
+    diff: '★★★★ · Pista: denominador común 10',
+    fracs: [{n:7,d:10},{n:3,d:5},{n:11,d:10},{n:2,d:5}],
+    sorted: [{n:2,d:5},{n:3,d:5},{n:7,d:10},{n:11,d:10}],
+    // decimals: 0.4, 0.6, 0.7, 1.1
+  },
+];
+
+function buildOrdering() {
+  const cont = document.getElementById('orderCont');
+  orderData.forEach((prob, pi) => {
+    const fracsHTML = prob.fracs.map(f =>
+      `<div class="frac-chip"><div class="fcn">${f.n}</div><div class="fcd">${f.d}</div></div>`
+    ).join('');
+
+    const slotsHTML = prob.sorted.map((_, si) => `
+      <div class="ord-slot">
+        <input type="number" class="oi-n" id="p${pi}n${si}" min="1" max="99" placeholder="?">
+        <div class="oi-line"></div>
+        <input type="number" class="oi-d" id="p${pi}d${si}" min="1" max="99" placeholder="?">
+      </div>
+      ${si < prob.sorted.length-1 ? '<span class="lt-sym">&lt;</span>' : ''}
+    `).join('');
+
+    const div = document.createElement('div');
+    div.className = 'ordering-problem';
+    div.innerHTML = `
+      <div class="order-head">${prob.label}</div>
+      <div class="order-diff">${prob.diff}</div>
+      <div class="fracs-shown">${fracsHTML}</div>
+      <div class="order-row">${slotsHTML}</div>`;
+    cont.appendChild(div);
+  });
+}
+
+function gcd(a,b){return b===0?a:gcd(b,a%b);}
+function equiv(n1,d1,n2,d2){return n1*d2===d1*n2 && n1>0 && d1>0;}
+
+function checkOrdering() {
+  if (gameOver) return;
+  let anyWrong = false;
+
+  orderData.forEach((prob, pi) => {
+    let probWrong = false;
+    prob.sorted.forEach((correct, si) => {
+      const nv = parseInt(document.getElementById(`p${pi}n${si}`).value) || 0;
+      const dv = parseInt(document.getElementById(`p${pi}d${si}`).value) || 0;
+      const ok = equiv(nv, dv, correct.n, correct.d);
+      const nEl = document.getElementById(`p${pi}n${si}`);
+      const dEl = document.getElementById(`p${pi}d${si}`);
+      nEl.className = 'oi-n' + (ok ? ' ok' : ' err');
+      dEl.className = 'oi-d' + (ok ? ' ok' : ' err');
+      if (!ok) probWrong = true;
+    });
+    if (probWrong) anyWrong = true;
+  });
+
+  const fb = document.getElementById('fbB');
+  if (!anyWrong) {
+    fb.className = 'section-fb ok';
+    fb.textContent = '✓ ¡Ruta verificada! Todas las constelaciones en orden correcto.';
+    document.getElementById('revFinal').style.display = 'block';
+    localStorage.setItem('apolo_phase1','3347');
+  } else {
+    fb.className = 'section-fb err';
+    fb.textContent = '✗ Hay errores en el orden. Revisa usando papel — compara con denominador común.';
+    takeDamage();
+  }
+}
+
+function toggleHint(id) {
+  const el = document.getElementById(id);
+  el.style.display = el.style.display === 'block' ? 'none' : 'block';
+}
+
+buildClassify();
+buildOrdering();
+</script>
+</body>
+</html>

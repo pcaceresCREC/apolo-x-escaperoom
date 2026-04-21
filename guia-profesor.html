@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GUÍA DEL PROFESOR — Apolo-X</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=Exo+2:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  @media print {
+    body { background: white !important; }
+    .no-print { display: none !important; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+  :root {
+    --navy: #1a1a2e;
+    --cyan: #006090;
+    --gold: #8b6914;
+    --green: #1b5e20;
+    --red: #8b0000;
+    --purple: #4a2080;
+  }
+  * { margin:0;padding:0;box-sizing:border-box; }
+  body { background: #f0f4f8; font-family: 'Exo 2', sans-serif; color: #1a1a2e; padding: 20px; }
+
+  .no-print {
+    text-align:center;padding:16px;margin-bottom:20px;
+    background:#1a1a2e;color:white;border-radius:8px;font-family:'Share Tech Mono',monospace;
+  }
+  .print-btn { padding:10px 24px;background:#006090;color:white;border:none;border-radius:6px;font-family:'Share Tech Mono',monospace;font-size:0.9rem;cursor:pointer;margin-top:10px; }
+
+  .page {
+    background:white;max-width:800px;margin:0 auto 30px;padding:40px;
+    border-radius:4px;box-shadow:0 2px 15px rgba(0,0,0,0.1);position:relative;overflow:hidden;
+  }
+  .page::before {
+    content:'';position:absolute;top:0;left:0;right:0;height:6px;
+    background:linear-gradient(90deg,#006090,#8b6914,#006090);
+  }
+
+  .page-header { margin-bottom:28px;padding-bottom:18px;border-bottom:2px solid #e0e8f0; }
+  .page-header h1 { font-family:'Orbitron',monospace;font-size:1.6rem;font-weight:900;color:var(--navy);letter-spacing:1px; }
+  .page-header h1 span { color:var(--cyan); }
+  .page-header p { font-family:'Share Tech Mono',monospace;font-size:0.72rem;color:#888;letter-spacing:2px;margin-top:6px; }
+
+  h2 {
+    font-family:'Orbitron',monospace;font-size:0.9rem;color:var(--cyan);
+    letter-spacing:2px;margin:24px 0 12px;padding-bottom:6px;
+    border-bottom:1px solid #e0e8f0;display:flex;align-items:center;gap:8px;
+  }
+
+  p, li { font-size:0.88rem; line-height:1.8; color:#2a2a4a; }
+  ul, ol { padding-left:20px; margin:8px 0; }
+  li { margin-bottom:4px; }
+
+  .info-grid {
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+    gap:12px;margin:16px 0;
+  }
+  .info-card {
+    background:#f8faff;border:1.5px solid #c0d0e0;border-radius:8px;
+    padding:14px;text-align:center;
+  }
+  .info-card .ic-label { font-family:'Share Tech Mono',monospace;font-size:0.65rem;color:#888;letter-spacing:2px;margin-bottom:6px; }
+  .info-card .ic-value { font-family:'Orbitron',monospace;font-size:1.1rem;color:var(--navy);font-weight:700; }
+
+  .phase-row {
+    display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:start;
+    padding:16px;margin:10px 0;border:1.5px solid #c0d0e0;border-radius:10px;
+    background:#fafcff;
+  }
+  .pr-num { font-family:'Orbitron',monospace;font-size:1.4rem;font-weight:900;color:var(--cyan);opacity:0.5; }
+  .pr-title { font-family:'Orbitron',monospace;font-size:0.85rem;margin-bottom:4px; }
+  .pr-desc { font-size:0.82rem;color:#555;line-height:1.6; }
+  .pr-tag {
+    padding:4px 10px;border-radius:20px;font-family:'Share Tech Mono',monospace;
+    font-size:0.7rem;letter-spacing:1px;border:1.5px solid;white-space:nowrap;
+    align-self:flex-start;
+  }
+
+  .code-box {
+    display:inline-flex;flex-direction:column;align-items:center;
+    background:var(--navy);color:white;border-radius:8px;padding:10px 20px;
+    font-family:'Orbitron',monospace;margin:4px 6px;
+  }
+  .code-box .cb-label { font-size:0.6rem;color:#888;letter-spacing:2px;margin-bottom:4px; }
+  .code-box .cb-val { font-size:1.4rem;letter-spacing:4px; }
+
+  .codes-row { display:flex;flex-wrap:wrap;gap:8px;margin:12px 0; }
+
+  .tip-box {
+    background:#f0f7ff;border:1px solid #c0d8f0;border-left:4px solid var(--cyan);
+    border-radius:6px;padding:14px 18px;margin:12px 0;font-size:0.85rem;line-height:1.7;
+  }
+  .tip-box strong { color:var(--cyan); }
+
+  .warn-box {
+    background:#fff8e8;border:1px solid #f0c040;border-left:4px solid var(--gold);
+    border-radius:6px;padding:14px 18px;margin:12px 0;font-size:0.85rem;line-height:1.7;
+  }
+  .warn-box strong { color:var(--gold); }
+
+  .ok-box {
+    background:#e8f5e9;border:1px solid #81c784;border-left:4px solid var(--green);
+    border-radius:6px;padding:14px 18px;margin:12px 0;font-size:0.85rem;line-height:1.7;
+  }
+  .ok-box strong { color:var(--green); }
+
+  table { width:100%;border-collapse:collapse;margin:12px 0;font-size:0.83rem; }
+  th { background:var(--navy);color:white;padding:10px 12px;font-family:'Orbitron',monospace;font-size:0.68rem;letter-spacing:1px;text-align:left; }
+  td { border:1px solid #d0d8e8;padding:9px 12px;vertical-align:top; }
+  tr:nth-child(even) td { background:#f8fafd; }
+
+  .difficulty-bar {
+    display:inline-flex;gap:3px;vertical-align:middle;
+  }
+  .diff-star { font-size:0.9rem; }
+  .diff-star.on { color:#f0c040; }
+  .diff-star.off { color:#ddd; }
+
+  .setup-steps {
+    counter-reset:step;
+    list-style:none;
+    padding:0;
+  }
+  .setup-steps li {
+    counter-increment:step;
+    display:flex;gap:14px;align-items:flex-start;
+    padding:12px 0;
+    border-bottom:1px dashed #e0e8f0;
+  }
+  .setup-steps li::before {
+    content:counter(step);
+    flex-shrink:0;width:28px;height:28px;
+    background:var(--navy);color:white;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Orbitron',monospace;font-size:0.75rem;font-weight:700;
+  }
+
+  .curriculum-table td:first-child { font-weight:600;color:var(--navy); }
+</style>
+</head>
+<body>
+
+<div class="no-print">
+  <div style="font-family:'Orbitron',monospace;font-size:1.1rem;margin-bottom:8px;">GUÍA COMPLETA DEL PROFESOR</div>
+  <div style="font-size:0.8rem;opacity:0.7;margin-bottom:12px;">Para imprimir y tener durante la sesión</div>
+  <button class="print-btn" onclick="window.print()">🖨 IMPRIMIR GUÍA</button>
+</div>
+
+<div class="page">
+  <div class="page-header">
+    <h1>GUÍA DEL <span>PROFESOR</span></h1>
+    <p>MISIÓN APOLO-X · ESCAPE ROOM MATEMÁTICO · 1º ESO · FRACCIONES</p>
+  </div>
+
+  <div class="info-grid">
+    <div class="info-card"><div class="ic-label">Duración</div><div class="ic-value">45 min</div></div>
+    <div class="info-card"><div class="ic-label">Nivel</div><div class="ic-value">1º ESO</div></div>
+    <div class="info-card"><div class="ic-label">Fases</div><div class="ic-value">4 (+ bonus)</div></div>
+    <div class="info-card"><div class="ic-label">Agrupación</div><div class="ic-value">Individual / Parejas</div></div>
+  </div>
+
+  <h2>📋 Resumen de Fases</h2>
+
+  <div class="phase-row">
+    <div class="pr-num">01</div>
+    <div>
+      <div class="pr-title">MÓDULO DE ACCESO — Papel</div>
+      <div class="pr-desc">Fracciones propias e impropias, ordenación. Los alumnos trabajan en papel impreso y calculan el código mediante sus propias respuestas. Duración estimada: 8–12 min.</div>
+    </div>
+    <div class="pr-tag" style="border-color:#006090;color:#006090;">📄 PAPEL</div>
+  </div>
+
+  <div class="phase-row">
+    <div class="pr-num">02</div>
+    <div>
+      <div class="pr-title">SISTEMA DE NAVEGACIÓN — Pantalla</div>
+      <div class="pr-desc">Fracciones equivalentes (matching interactivo) + simplificación. Pantalla grande o dispositivo compartido. Duración estimada: 10–15 min.</div>
+    </div>
+    <div class="pr-tag" style="border-color:#006090;color:#006090;">🖥 PANTALLA</div>
+  </div>
+
+  <div class="phase-row">
+    <div class="pr-num">03</div>
+    <div>
+      <div class="pr-title">REACTOR DE COMBUSTIBLE — Portátil</div>
+      <div class="pr-desc">Fracción de una cantidad (con 480 litros de contexto) + sumas con mismo denominador. Portátil individual o en parejas. Duración estimada: 12–15 min.</div>
+    </div>
+    <div class="pr-tag" style="border-color:#8b6914;color:#8b6914;">💻 PORTÁTIL</div>
+  </div>
+
+  <div class="phase-row">
+    <div class="pr-num">04</div>
+    <div>
+      <div class="pr-title">DESAFÍO DEL CAPITÁN — Bonus (RÁPIDOS)</div>
+      <div class="pr-desc">Combinación de todos los conceptos. Tres módulos progresivos con problemas difíciles. Para alumnos que terminen antes de tiempo. No hay límite inferior de tiempo.</div>
+    </div>
+    <div class="pr-tag" style="border-color:#8b0000;color:#8b0000;">⚡ BONUS</div>
+  </div>
+
+  <h2>🔑 Códigos de Cada Fase</h2>
+
+  <div class="tip-box">
+    <strong>IMPORTANTE:</strong> Los códigos de las fases digitales (2, 3, 4) están integrados en la web y se muestran automáticamente al completar correctamente. La Fase 1 (papel) requiere que el profesor verifique manualmente.
+  </div>
+
+  <div class="codes-row">
+    <div class="code-box"><div class="cb-label">FASE 01 · PAPEL</div><div class="cb-val" style="color:#60b0d0;">3347</div></div>
+    <div class="code-box"><div class="cb-label">FASE 02 · PANTALLA</div><div class="cb-val" style="color:#60b0d0;">7294</div></div>
+    <div class="code-box"><div class="cb-label">FASE 03 · PORTÁTIL</div><div class="cb-val" style="color:#f0c040;">5831</div></div>
+    <div class="code-box"><div class="cb-label">BONUS · CAPITÁN</div><div class="cb-val" style="color:#ff6060;">9999</div></div>
+  </div>
+
+  <h2>⚙️ Preparación (Antes de Clase)</h2>
+
+  <ol class="setup-steps">
+    <li>Descarga o accede a todos los archivos HTML del escape room. Ábrelos con cualquier navegador (Chrome, Firefox, Safari).</li>
+    <li>Imprime <strong>fase1-papel.html</strong>: una copia por alumno/pareja de la hoja de ejercicios, y una sola copia de las soluciones para ti.</li>
+    <li>En el proyector o pantalla grande: abre <strong>index.html</strong> (panel de control) y <strong>fase2-pantalla.html</strong> listas.</li>
+    <li>En los portátiles de los alumnos: abre <strong>fase3-laptop.html</strong>. Si hay pocos portátiles, organiza rotaciones.</li>
+    <li>Para los rápidos: ten <strong>fase4-bonus.html</strong> disponible.</li>
+    <li>En el panel de control (index.html), configura el temporizador en 45 minutos. ¡No lo inicies hasta que todos estén listos!</li>
+  </ol>
+
+  <h2>🎮 Dinámica de la Sesión</h2>
+
+  <table>
+    <thead><tr><th>Tiempo</th><th>Actividad</th><th>Notas</th></tr></thead>
+    <tbody>
+      <tr><td>0–3 min</td><td>Presentación del escape room. Leer el briefing en pantalla.</td><td>Crear ambiente con música de fondo espacial (opcional)</td></tr>
+      <tr><td>3–15 min</td><td><strong>Fase 01</strong> — Papel individual</td><td>El profesor verifica los códigos al terminar</td></tr>
+      <tr><td>15–28 min</td><td><strong>Fase 02</strong> — Pantalla (grande o dispositivos)</td><td>Se puede hacer en grupo grande o por parejas</td></tr>
+      <tr><td>28–43 min</td><td><strong>Fase 03</strong> — Portátiles</td><td>Individual o parejas</td></tr>
+      <tr><td>Si sobra tiempo</td><td><strong>Fase 04 Bonus</strong> — Los más rápidos</td><td>Puede quedar como tarea también</td></tr>
+      <tr><td>43–45 min</td><td>Puesta en común y celebración</td><td>¿Quién completó la misión?</td></tr>
+    </tbody>
+  </table>
+
+  <h2>📚 Contenidos Curriculares Cubiertos</h2>
+
+  <table class="curriculum-table">
+    <thead><tr><th>Concepto</th><th>Fase</th><th>Nivel</th><th>Detalles</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>Fracciones propias e impropias</td>
+        <td>01 + Bonus I</td>
+        <td><span class="difficulty-bar"><span class="diff-star on">★</span><span class="diff-star on">★</span><span class="diff-star off">★</span><span class="diff-star off">★</span></span></td>
+        <td>Clasificación, identificación, ordenación con igual denominador</td>
+      </tr>
+      <tr>
+        <td>Fracciones equivalentes</td>
+        <td>02 + Bonus II</td>
+        <td><span class="difficulty-bar"><span class="diff-star on">★</span><span class="diff-star on">★</span><span class="diff-star on">★</span><span class="diff-star off">★</span></span></td>
+        <td>Matching visual, hallar el término desconocido, productos cruzados</td>
+      </tr>
+      <tr>
+        <td>Simplificación de fracciones</td>
+        <td>02 + Bonus II</td>
+        <td><span class="difficulty-bar"><span class="diff-star on">★</span><span class="diff-star on">★</span><span class="diff-star on">★</span><span class="diff-star off">★</span></span></td>
+        <td>MCD, simplificación paso a paso, verificar expresión mínima</td>
+      </tr>
+      <tr>
+        <td>Fracción de una cantidad</td>
+        <td>03 + Bonus III</td>
+        <td><span class="difficulty-bar"><span class="diff-star on">★</span><span class="diff-star on">★</span><span class="diff-star on">★</span><span class="diff-star on">★</span></span></td>
+        <td>a/b de C, contexto de litros de combustible, interpretación del problema</td>
+      </tr>
+      <tr>
+        <td>Suma con igual denominador</td>
+        <td>03 + Bonus III</td>
+        <td><span class="difficulty-bar"><span class="diff-star on">★</span><span class="diff-star on">★</span><span class="diff-star on">★</span><span class="diff-star off">★</span></span></td>
+        <td>Suma simple, simplificación del resultado, sumas de 3 fracciones</td>
+      </tr>
+      <tr>
+        <td>Problemas combinados</td>
+        <td>Bonus III</td>
+        <td><span class="difficulty-bar"><span class="diff-star on">★</span><span class="diff-star on">★</span><span class="diff-star on">★</span><span class="diff-star on">★</span></span></td>
+        <td>Sumar fracciones y luego calcular la cantidad del resultado</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>💡 Consejos y Diferenciación</h2>
+
+  <div class="ok-box">
+    <strong>Para alumnos rápidos:</strong> Las fases 2 y 3 tienen niveles de dificultad progresivos internamente (los últimos ejercicios son más difíciles). Si terminan pronto, la Fase Bonus tiene 3 módulos de dificultad creciente y puede ocuparlos bien. También pueden ayudar a compañeros como "copilotos de misión".
+  </div>
+
+  <div class="warn-box">
+    <strong>Para alumnos con dificultades:</strong> Cada fase digital tiene botones de "Pista de Emergencia" que dan una explicación del proceso. La Fase 1 en papel permite trabajar a su ritmo. Si alguno se queda muy atrás, puedes decirle que la misión se puede completar en equipo.
+  </div>
+
+  <div class="tip-box">
+    <strong>Agrupación sugerida:</strong> Si la clase es muy dispar, funciona bien hacer la Fase 1 en parejas (uno más fuerte + uno más flojo). La Fase 2 se puede hacer en gran grupo si hay una sola pantalla. La Fase 3 en portátiles es ideal para trabajo individual o parejas.
+  </div>
+
+  <h2>✅ Soluciones Rápidas</h2>
+
+  <table>
+    <thead><tr><th>Fase</th><th>Ejercicio</th><th>Respuestas clave</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>01 — Código</td>
+        <td>Q1/Q2/Q3/Q4</td>
+        <td><strong>3 · 3 · 4 · 7 → Código: 3347</strong></td>
+      </tr>
+      <tr>
+        <td>02 — Equivalentes</td>
+        <td>Matching</td>
+        <td>2/3↔6/9 · 3/4↔9/12 · 1/2↔4/8 · 5/6↔10/12</td>
+      </tr>
+      <tr>
+        <td>02 — Simplificación</td>
+        <td>6 fracciones</td>
+        <td>6/9→2/3 · 8/12→2/3 · 15/25→3/5 · 14/21→2/3 · 20/16→5/4 · 18/24→3/4</td>
+      </tr>
+      <tr>
+        <td>03 — Distribución (480L)</td>
+        <td>4 motores</td>
+        <td>Motor1: 120L · Motor2: 160L · Auxiliar: 80L · Central: 180L</td>
+      </tr>
+      <tr>
+        <td>03 — Sumas reserva</td>
+        <td>5 sumas</td>
+        <td>5/8 · 4/5 · 2/3 (simplif.) · 4/5 (simplif.) · 1 (entero)</td>
+      </tr>
+      <tr>
+        <td>Bonus I</td>
+        <td>PI + orden</td>
+        <td>7/5→I, 3/8→P, 11/11→I, 2/9→P · Orden: 1/9&lt;2/9&lt;5/9&lt;7/9&lt;8/9</td>
+      </tr>
+      <tr>
+        <td>Bonus II</td>
+        <td>Equiv. + cadena</td>
+        <td>3/4=6/8 · 5/3=10/6 · 2/7=6/21 · 48/72÷2=24/36 ÷3=8/12</td>
+      </tr>
+      <tr>
+        <td>Bonus III</td>
+        <td>Problemas</td>
+        <td>P1: 200 unidades · P2: 3/4 · P3: A=60, B=90, quedan=90</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div style="margin-top:24px;padding:16px;background:#1a1a2e;border-radius:8px;text-align:center;font-family:'Share Tech Mono',monospace;font-size:0.75rem;color:#888;letter-spacing:2px;">
+    MISIÓN APOLO-X · ESCAPE ROOM DE MATEMÁTICAS · 1º ESO · USO EXCLUSIVO DEL PROFESOR
+  </div>
+</div>
+
+</body>
+</html>

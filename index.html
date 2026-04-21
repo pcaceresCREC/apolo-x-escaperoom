@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MISIÓN APOLO-X — Escape Room</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=Exo+2:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --space-black: #030712;
+    --deep-space: #0a0f1e;
+    --nebula-blue: #0d1f3c;
+    --star-white: #e8f4fd;
+    --plasma-cyan: #00d4ff;
+    --alert-red: #ff3b3b;
+    --mission-gold: #ffd700;
+    --safe-green: #00ff88;
+    --panel-bg: rgba(0, 212, 255, 0.05);
+    --border-glow: rgba(0, 212, 255, 0.3);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--space-black);
+    color: var(--star-white);
+    font-family: 'Exo 2', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Stars background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(1px 1px at 10% 20%, white 0%, transparent 100%),
+      radial-gradient(1px 1px at 30% 60%, rgba(255,255,255,0.8) 0%, transparent 100%),
+      radial-gradient(1.5px 1.5px at 50% 10%, white 0%, transparent 100%),
+      radial-gradient(1px 1px at 70% 40%, rgba(255,255,255,0.6) 0%, transparent 100%),
+      radial-gradient(1px 1px at 85% 70%, white 0%, transparent 100%),
+      radial-gradient(1px 1px at 15% 80%, rgba(255,255,255,0.7) 0%, transparent 100%),
+      radial-gradient(1px 1px at 45% 90%, white 0%, transparent 100%),
+      radial-gradient(1.5px 1.5px at 90% 15%, rgba(0,212,255,0.8) 0%, transparent 100%),
+      radial-gradient(1px 1px at 25% 45%, white 0%, transparent 100%),
+      radial-gradient(1px 1px at 60% 75%, rgba(255,255,255,0.9) 0%, transparent 100%),
+      radial-gradient(1px 1px at 75% 55%, white 0%, transparent 100%),
+      radial-gradient(1px 1px at 5% 55%, rgba(255,255,255,0.5) 0%, transparent 100%),
+      radial-gradient(1.5px 1.5px at 38% 30%, rgba(255,215,0,0.6) 0%, transparent 100%),
+      radial-gradient(1px 1px at 92% 85%, white 0%, transparent 100%),
+      radial-gradient(1px 1px at 18% 35%, rgba(255,255,255,0.8) 0%, transparent 100%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+
+  /* HEADER */
+  .mission-header {
+    text-align: center;
+    padding: 40px 20px 20px;
+    border-bottom: 1px solid var(--border-glow);
+    margin-bottom: 40px;
+  }
+
+  .mission-badge {
+    display: inline-block;
+    background: var(--panel-bg);
+    border: 1px solid var(--plasma-cyan);
+    border-radius: 4px;
+    padding: 4px 16px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    color: var(--plasma-cyan);
+    letter-spacing: 3px;
+    margin-bottom: 16px;
+    animation: pulse-border 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse-border {
+    0%, 100% { box-shadow: 0 0 5px var(--plasma-cyan); }
+    50% { box-shadow: 0 0 20px var(--plasma-cyan), 0 0 40px rgba(0,212,255,0.3); }
+  }
+
+  h1 {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(2rem, 6vw, 3.5rem);
+    font-weight: 900;
+    color: var(--star-white);
+    text-shadow: 0 0 30px rgba(0,212,255,0.5), 0 0 60px rgba(0,212,255,0.2);
+    line-height: 1.1;
+    letter-spacing: 2px;
+  }
+
+  h1 span { color: var(--plasma-cyan); }
+
+  .subtitle {
+    margin-top: 12px;
+    font-size: 1.1rem;
+    color: rgba(232,244,253,0.7);
+    font-weight: 300;
+    letter-spacing: 1px;
+  }
+
+  /* Timer display */
+  .mission-timer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin: 30px 0;
+    padding: 16px 32px;
+    background: var(--panel-bg);
+    border: 1px solid var(--border-glow);
+    border-radius: 8px;
+    font-family: 'Share Tech Mono', monospace;
+  }
+
+  .timer-display {
+    font-size: 3rem;
+    color: var(--mission-gold);
+    text-shadow: 0 0 20px rgba(255,215,0,0.5);
+    letter-spacing: 4px;
+  }
+
+  .timer-label {
+    font-size: 0.75rem;
+    color: var(--plasma-cyan);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .timer-btn {
+    padding: 10px 20px;
+    background: transparent;
+    border: 1px solid var(--plasma-cyan);
+    color: var(--plasma-cyan);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.85rem;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: all 0.2s;
+    letter-spacing: 1px;
+  }
+  .timer-btn:hover { background: var(--plasma-cyan); color: var(--space-black); }
+  .timer-btn.danger { border-color: var(--alert-red); color: var(--alert-red); }
+  .timer-btn.danger:hover { background: var(--alert-red); color: white; }
+
+  /* Progress bar */
+  .progress-section {
+    margin: 20px 0;
+  }
+
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.8rem;
+    color: var(--plasma-cyan);
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+
+  .progress-bar {
+    height: 6px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--plasma-cyan), var(--safe-green));
+    border-radius: 3px;
+    transition: width 0.5s ease;
+    box-shadow: 0 0 10px var(--plasma-cyan);
+  }
+
+  /* Mission briefing */
+  .briefing-card {
+    background: var(--panel-bg);
+    border: 1px solid var(--border-glow);
+    border-radius: 12px;
+    padding: 28px;
+    margin: 24px 0;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .briefing-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 4px; height: 100%;
+    background: linear-gradient(180deg, var(--plasma-cyan), transparent);
+  }
+
+  .briefing-card h2 {
+    font-family: 'Orbitron', monospace;
+    font-size: 1rem;
+    color: var(--plasma-cyan);
+    letter-spacing: 2px;
+    margin-bottom: 14px;
+    text-transform: uppercase;
+  }
+
+  .briefing-card p {
+    line-height: 1.8;
+    color: rgba(232,244,253,0.85);
+    font-size: 0.95rem;
+  }
+
+  .briefing-card p + p { margin-top: 10px; }
+
+  /* Mission phases */
+  .phases-grid {
+    display: grid;
+    gap: 16px;
+    margin: 24px 0;
+  }
+
+  .phase-card {
+    background: var(--panel-bg);
+    border: 1px solid rgba(0,212,255,0.2);
+    border-radius: 10px;
+    padding: 20px 24px;
+    display: grid;
+    grid-template-columns: 60px 1fr auto;
+    align-items: center;
+    gap: 20px;
+    transition: all 0.3s;
+    cursor: pointer;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .phase-card:hover {
+    border-color: var(--plasma-cyan);
+    background: rgba(0,212,255,0.08);
+    transform: translateX(4px);
+  }
+
+  .phase-number {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.8rem;
+    font-weight: 900;
+    color: var(--plasma-cyan);
+    opacity: 0.6;
+    text-align: center;
+  }
+
+  .phase-info h3 {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.95rem;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+
+  .phase-info p {
+    font-size: 0.82rem;
+    color: rgba(232,244,253,0.6);
+    font-family: 'Share Tech Mono', monospace;
+  }
+
+  .phase-tag {
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-family: 'Share Tech Mono', monospace;
+    letter-spacing: 1px;
+    border: 1px solid;
+    white-space: nowrap;
+  }
+
+  .tag-paper { border-color: var(--mission-gold); color: var(--mission-gold); }
+  .tag-screen { border-color: var(--plasma-cyan); color: var(--plasma-cyan); }
+  .tag-laptop { border-color: var(--safe-green); color: var(--safe-green); }
+  .tag-bonus { border-color: var(--alert-red); color: var(--alert-red); }
+
+  /* Codes section */
+  .codes-section {
+    margin: 30px 0;
+  }
+
+  .section-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.85rem;
+    color: var(--plasma-cyan);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border-glow);
+  }
+
+  .codes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+  }
+
+  .code-box {
+    background: rgba(0,0,0,0.4);
+    border: 1px solid rgba(255,215,0,0.3);
+    border-radius: 8px;
+    padding: 16px;
+    text-align: center;
+    font-family: 'Share Tech Mono', monospace;
+  }
+
+  .code-box .code-label {
+    font-size: 0.7rem;
+    color: var(--mission-gold);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .code-box .code-value {
+    font-size: 1.8rem;
+    color: var(--star-white);
+    text-shadow: 0 0 10px rgba(255,215,0,0.4);
+    letter-spacing: 4px;
+  }
+
+  /* Footer */
+  .mission-footer {
+    margin-top: 50px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border-glow);
+    text-align: center;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.75rem;
+    color: rgba(232,244,253,0.3);
+    letter-spacing: 2px;
+  }
+
+  /* Scanline effect */
+  @keyframes scanline {
+    0% { transform: translateY(-100%); }
+    100% { transform: translateY(100vh); }
+  }
+
+  .scanline {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(transparent, rgba(0,212,255,0.05), transparent);
+    animation: scanline 8s linear infinite;
+    pointer-events: none;
+    z-index: 100;
+  }
+
+  .status-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.8rem;
+    color: var(--safe-green);
+    margin: 10px 0;
+  }
+
+  .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--safe-green);
+    box-shadow: 0 0 8px var(--safe-green);
+    animation: blink 1.5s ease-in-out infinite;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  .alert-box {
+    background: rgba(255,59,59,0.08);
+    border: 1px solid rgba(255,59,59,0.4);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin: 20px 0;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.85rem;
+    color: #ff8888;
+    line-height: 1.7;
+  }
+
+  .alert-box strong {
+    color: var(--alert-red);
+    letter-spacing: 1px;
+  }
+</style>
+</head>
+<body>
+<div class="scanline"></div>
+
+<div class="container">
+
+  <div class="mission-header">
+    <div class="mission-badge">▲ CLASIFICACIÓN: MISIÓN ACTIVA ▲</div>
+    <h1>MISIÓN <span>APOLO-X</span></h1>
+    <p class="subtitle">Centro de Control de Matemáticas Espaciales · Año 2157</p>
+    <div class="status-indicator">
+      <div class="dot"></div>
+      SISTEMA OPERATIVO · TODOS LOS MÓDULOS EN LÍNEA
+    </div>
+  </div>
+
+  <!-- TIMER -->
+  <div class="mission-timer">
+    <div>
+      <div class="timer-label">TIEMPO RESTANTE</div>
+      <div class="timer-display" id="timer">45:00</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <button class="timer-btn" onclick="startTimer()">▶ INICIAR</button>
+      <button class="timer-btn" onclick="pauseTimer()">⏸ PAUSA</button>
+      <button class="timer-btn danger" onclick="resetTimer()">↺ REINICIAR</button>
+    </div>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="progress-section">
+    <div class="progress-label">
+      <span>PROGRESO DE MISIÓN</span>
+      <span id="progress-text">0 / 4 FASES COMPLETADAS</span>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+    </div>
+  </div>
+
+  <!-- BRIEFING -->
+  <div class="briefing-card">
+    <h2>🚀 Informe de Misión — Comandante</h2>
+    <p>La nave espacial <strong>APOLO-X</strong> ha quedado a la deriva tras un fallo en el sistema de navegación. Los módulos de control están bloqueados por códigos de seguridad matemáticos.</p>
+    <p>Tu misión: resolver los puzzles de cada módulo para restablecer los sistemas y regresar a la Tierra antes de que se agote el oxígeno. Tienes <strong>45 minutos</strong>. ¡El universo cuenta contigo!</p>
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert-box">
+    <strong>⚠ AVISO PARA EL COMANDANTE:</strong><br>
+    Cada módulo tiene un código de desbloqueo. Cuando lo encuentres, anótalo aquí abajo.
+    Las fases deben completarse en orden. El código de cada fase da acceso a la siguiente.
+    <br><br>
+    <strong>INSTRUCCIONES PARA EL PROFESOR:</strong> Abrir cada enlace en un dispositivo diferente o en ventanas distintas. Las fases 1 y 4 son en papel (imprimir). Las fases 2 y 3 son páginas web interactivas.
+  </div>
+
+  <!-- PHASES -->
+  <div class="section-title">Fases de la Misión</div>
+
+  <div class="phases-grid">
+    <a class="phase-card" href="fase1-papel.html" target="_blank">
+      <div class="phase-number">01</div>
+      <div class="phase-info">
+        <h3>MÓDULO DE ACCESO</h3>
+        <p>Fracciones propias e impropias · Nivel: ★★☆☆</p>
+      </div>
+      <div class="phase-tag tag-paper">📄 PAPEL</div>
+    </a>
+
+    <a class="phase-card" href="fase2-pantalla.html" target="_blank">
+      <div class="phase-number">02</div>
+      <div class="phase-info">
+        <h3>SISTEMA DE NAVEGACIÓN</h3>
+        <p>Fracciones equivalentes y simplificación · Nivel: ★★★☆</p>
+      </div>
+      <div class="phase-tag tag-screen">🖥 PANTALLA</div>
+    </a>
+
+    <a class="phase-card" href="fase3-laptop.html" target="_blank">
+      <div class="phase-number">03</div>
+      <div class="phase-info">
+        <h3>REACTOR DE COMBUSTIBLE</h3>
+        <p>Fracción de cantidad + sumas · Nivel: ★★★★</p>
+      </div>
+      <div class="phase-tag tag-laptop">💻 PORTÁTIL</div>
+    </a>
+
+    <a class="phase-card" href="fase4-bonus.html" target="_blank">
+      <div class="phase-number">04</div>
+      <div class="phase-info">
+        <h3>DESAFÍO DEL CAPITÁN ⚡</h3>
+        <p>Reto final combinado · Solo para los más rápidos · Nivel: ★★★★★</p>
+      </div>
+      <div class="phase-tag tag-bonus">🔴 BONUS</div>
+    </a>
+  </div>
+
+  <!-- CODES TRACKER -->
+  <div class="codes-section">
+    <div class="section-title">Códigos Desbloqueados</div>
+    <div class="codes-grid">
+      <div class="code-box">
+        <div class="code-label">Fase 01</div>
+        <div class="code-value" id="c1">_ _ _ _</div>
+      </div>
+      <div class="code-box">
+        <div class="code-label">Fase 02</div>
+        <div class="code-value" id="c2">_ _ _ _</div>
+      </div>
+      <div class="code-box">
+        <div class="code-label">Fase 03</div>
+        <div class="code-value" id="c3">_ _ _ _</div>
+      </div>
+      <div class="code-box">
+        <div class="code-label">Bonus</div>
+        <div class="code-value" id="c4" style="color:var(--alert-red)">_ _ _ _</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mission-footer">
+    APOLO-X MISSION CONTROL · MATEMÁTICAS 1º ESO · ESCAPE ROOM ESPACIAL<br>
+    CLASIFICADO — SOLO PERSONAL AUTORIZADO
+  </div>
+
+</div>
+
+<script>
+  let totalSeconds = 45 * 60;
+  let timerInterval = null;
+  let running = false;
+
+  function formatTime(s) {
+    const m = Math.floor(s / 60);
+    const sec = s % 60;
+    return `${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
+  }
+
+  function updateTimerDisplay() {
+    const el = document.getElementById('timer');
+    el.textContent = formatTime(totalSeconds);
+    if (totalSeconds <= 300) {
+      el.style.color = 'var(--alert-red)';
+      el.style.textShadow = '0 0 20px rgba(255,59,59,0.5)';
+    } else if (totalSeconds <= 600) {
+      el.style.color = '#ff8c00';
+      el.style.textShadow = '0 0 20px rgba(255,140,0,0.5)';
+    }
+  }
+
+  function startTimer() {
+    if (running) return;
+    running = true;
+    timerInterval = setInterval(() => {
+      if (totalSeconds > 0) {
+        totalSeconds--;
+        updateTimerDisplay();
+      } else {
+        clearInterval(timerInterval);
+        running = false;
+        document.getElementById('timer').textContent = '00:00';
+        alert('⚠ TIEMPO AGOTADO — La nave Apolo-X se ha perdido en el espacio...');
+      }
+    }, 1000);
+  }
+
+  function pauseTimer() {
+    clearInterval(timerInterval);
+    running = false;
+  }
+
+  function resetTimer() {
+    clearInterval(timerInterval);
+    running = false;
+    totalSeconds = 45 * 60;
+    const el = document.getElementById('timer');
+    el.style.color = 'var(--mission-gold)';
+    el.style.textShadow = '0 0 20px rgba(255,215,0,0.5)';
+    updateTimerDisplay();
+  }
+
+  // Listen for phase completions via localStorage
+  window.addEventListener('storage', (e) => {
+    if (e.key === 'apolo_phase1') { document.getElementById('c1').textContent = e.newValue; updateProgress(); }
+    if (e.key === 'apolo_phase2') { document.getElementById('c2').textContent = e.newValue; updateProgress(); }
+    if (e.key === 'apolo_phase3') { document.getElementById('c3').textContent = e.newValue; updateProgress(); }
+    if (e.key === 'apolo_phase4') { document.getElementById('c4').textContent = e.newValue; updateProgress(); }
+  });
+
+  function updateProgress() {
+    const done = ['apolo_phase1','apolo_phase2','apolo_phase3','apolo_phase4'].filter(k => localStorage.getItem(k)).length;
+    document.getElementById('progress-text').textContent = `${done} / 4 FASES COMPLETADAS`;
+    document.getElementById('progress-fill').style.width = `${(done/4)*100}%`;
+  }
+
+  updateProgress();
+  updateTimerDisplay();
+</script>
+</body>
+</html>

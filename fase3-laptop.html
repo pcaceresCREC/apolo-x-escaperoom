@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FASE 03 — Reactor de Combustible · Apolo-X</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=Exo+2:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --space-black: #030712;
+    --plasma-cyan: #00d4ff;
+    --alert-red: #ff3b3b;
+    --mission-gold: #ffd700;
+    --safe-green: #00ff88;
+    --orange: #ff8c00;
+    --panel-bg: rgba(255,140,0,0.05);
+    --border-glow: rgba(255,140,0,0.3);
+    --star-white: #e8f4fd;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--space-black);
+    color: var(--star-white);
+    font-family: 'Exo 2', sans-serif;
+    min-height: 100vh;
+  }
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      radial-gradient(1px 1px at 15% 20%, rgba(255,140,0,0.4) 0%, transparent 100%),
+      radial-gradient(1px 1px at 50% 70%, white 0%, transparent 100%),
+      radial-gradient(1.5px 1.5px at 80% 15%, white 0%, transparent 100%),
+      radial-gradient(1px 1px at 30% 85%, rgba(255,255,255,0.7) 0%, transparent 100%),
+      radial-gradient(1px 1px at 70% 50%, rgba(255,140,0,0.3) 0%, transparent 100%),
+      radial-gradient(1px 1px at 90% 80%, white 0%, transparent 100%);
+    pointer-events: none; z-index: 0;
+  }
+  .container { position: relative; z-index: 1; max-width: 860px; margin: 0 auto; padding: 20px; }
+
+  .phase-header {
+    padding: 30px 0 20px;
+    border-bottom: 1px solid var(--border-glow);
+    margin-bottom: 30px;
+  }
+  .phase-badge {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--orange);
+    letter-spacing: 3px;
+    margin-bottom: 8px;
+  }
+  h1 {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(1.4rem, 4vw, 2.2rem);
+    font-weight: 900;
+    text-shadow: 0 0 20px rgba(255,140,0,0.4);
+  }
+  h1 span { color: var(--orange); }
+  .phase-desc {
+    margin-top: 10px;
+    font-size: 0.9rem;
+    color: rgba(232,244,253,0.65);
+    font-family: 'Share Tech Mono', monospace;
+  }
+
+  .story-box {
+    background: rgba(255,140,0,0.05);
+    border: 1px solid rgba(255,140,0,0.25);
+    border-left: 4px solid var(--orange);
+    border-radius: 8px;
+    padding: 20px 24px;
+    margin: 20px 0;
+    font-size: 0.9rem;
+    line-height: 1.8;
+    color: rgba(232,244,253,0.85);
+  }
+  .story-box strong { color: var(--orange); }
+
+  /* Fuel bar visual */
+  .fuel-display {
+    background: rgba(0,0,0,0.4);
+    border: 1px solid rgba(255,140,0,0.3);
+    border-radius: 10px;
+    padding: 20px;
+    margin: 20px 0;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .fuel-icon { font-size: 2.5rem; }
+  .fuel-bar-container { flex: 1; min-width: 200px; }
+  .fuel-label { font-family: 'Share Tech Mono', monospace; font-size: 0.75rem; color: var(--orange); letter-spacing: 2px; margin-bottom: 6px; }
+  .fuel-bar { height: 20px; background: rgba(255,255,255,0.08); border-radius: 10px; overflow: hidden; border: 1px solid rgba(255,140,0,0.2); }
+  .fuel-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #ff4500, var(--orange), #ffdd00);
+    border-radius: 10px;
+    transition: width 1.5s ease;
+    box-shadow: 0 0 15px rgba(255,140,0,0.4);
+  }
+  .fuel-number { font-family: 'Orbitron', monospace; font-size: 1.5rem; font-weight: 700; color: var(--orange); min-width: 60px; text-align: right; }
+
+  /* Puzzles */
+  .puzzle-section {
+    margin: 24px 0;
+    background: rgba(0,0,0,0.3);
+    border: 1px solid rgba(255,140,0,0.15);
+    border-radius: 12px;
+    padding: 24px;
+  }
+  .puzzle-section.locked { opacity: 0.35; pointer-events: none; }
+  .puzzle-section.unlocked { opacity: 1; pointer-events: all; }
+
+  .puzzle-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.85rem;
+    color: var(--orange);
+    letter-spacing: 2px;
+    margin-bottom: 6px;
+  }
+  .puzzle-subtitle {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.78rem;
+    color: rgba(232,244,253,0.5);
+    margin-bottom: 18px;
+  }
+
+  .q-grid { display: grid; gap: 14px; }
+  .q-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    padding: 14px 16px;
+    background: rgba(0,0,0,0.3);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-family: 'Share Tech Mono', monospace;
+  }
+  .q-num { color: var(--orange); min-width: 24px; font-size: 0.75rem; }
+  .q-eq {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    flex-wrap: wrap;
+  }
+
+  .frac {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1.1;
+  }
+  .frac .n { border-bottom: 2px solid currentColor; padding: 0 5px; font-size: 1rem; }
+  .frac .d { padding: 0 5px; font-size: 1rem; }
+
+  input[type="number"] {
+    background: rgba(255,140,0,0.06);
+    border: 1px solid rgba(255,140,0,0.35);
+    border-radius: 6px;
+    padding: 8px 10px;
+    color: var(--star-white);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 1rem;
+    width: 80px;
+    text-align: center;
+    transition: all 0.2s;
+  }
+  input:focus { outline: none; border-color: var(--orange); box-shadow: 0 0 10px rgba(255,140,0,0.2); }
+  input.correct { border-color: var(--safe-green); color: var(--safe-green); }
+  input.wrong { border-color: var(--alert-red); color: var(--alert-red); }
+
+  .check-btn {
+    margin-top: 18px;
+    padding: 12px 28px;
+    background: transparent;
+    border: 1px solid var(--orange);
+    color: var(--orange);
+    font-family: 'Orbitron', monospace;
+    font-size: 0.8rem;
+    letter-spacing: 2px;
+    cursor: pointer;
+    border-radius: 6px;
+    transition: all 0.2s;
+  }
+  .check-btn:hover { background: var(--orange); color: var(--space-black); }
+
+  /* DAMAGE SYSTEM */
+  .ship-mini{display:flex;align-items:center;gap:14px;background:rgba(255,59,59,0.04);border:1px solid rgba(255,59,59,0.2);border-radius:10px;padding:12px 18px;margin:14px 0;transition:all 0.5s;}
+  .ship-mini.warn{border-color:rgba(255,140,0,0.5);background:rgba(255,140,0,0.06);}
+  .ship-mini.danger{border-color:rgba(255,59,59,0.6);animation:dmgp3 1.5s infinite;}
+  @keyframes dmgp3{0%,100%{box-shadow:none}50%{box-shadow:0 0 20px rgba(255,59,59,0.3)}}
+  .sm-lives{display:flex;gap:5px;font-size:1.1rem;}
+  .sm-life.lost{opacity:0.12;transform:scale(0.6);filter:grayscale(1);}
+  .sm-label{font-family:'Share Tech Mono',monospace;font-size:0.7rem;color:rgba(255,100,100,0.8);letter-spacing:2px;}
+  .dmg-alert{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.78);z-index:9999;align-items:center;justify-content:center;padding:20px;}
+  .dmg-alert.show{display:flex;}
+  .dmg-box{background:#050d1a;border:2px solid var(--alert-red);border-radius:14px;padding:32px 38px;max-width:460px;width:100%;text-align:center;animation:dbpop3 0.4s cubic-bezier(0.34,1.56,0.64,1);box-shadow:0 0 70px rgba(255,59,59,0.4);}
+  @keyframes dbpop3{from{transform:scale(0.5);opacity:0}to{transform:scale(1);opacity:1}}
+  .dmg-icon{font-size:3.5rem;animation:dwig3 0.5s ease infinite alternate;}
+  @keyframes dwig3{from{transform:rotate(-10deg)}to{transform:rotate(10deg)}}
+  .dmg-title{font-family:'Orbitron',monospace;font-size:1.1rem;color:var(--alert-red);letter-spacing:2px;margin:10px 0;}
+  .dmg-msg{font-family:'Share Tech Mono',monospace;font-size:0.85rem;color:rgba(232,244,253,0.85);line-height:1.9;margin-bottom:14px;}
+  .dmg-msg .hl{color:var(--alert-red);}
+  .dmg-msg .hg{color:var(--mission-gold);}
+  .dmg-lives{font-size:1.4rem;margin:8px 0 16px;letter-spacing:6px;}
+  .dmg-ok{padding:11px 28px;background:transparent;border:1.5px solid var(--alert-red);color:var(--alert-red);font-family:'Orbitron',monospace;font-size:0.78rem;letter-spacing:2px;cursor:pointer;border-radius:6px;transition:all 0.2s;}
+  .dmg-ok:hover{background:var(--alert-red);color:white;}
+  @keyframes bssh3{0%,100%{transform:translate(0)}20%{transform:translate(-4px,-2px)}40%{transform:translate(4px,2px)}60%{transform:translate(-3px,1px)}80%{transform:translate(3px,-1px)}}
+  body.sh3{animation:bssh3 0.5s ease;}
+  @keyframes brf3{0%,100%{background-color:transparent}40%,60%{background-color:rgba(255,0,0,0.09)}}
+  body.fl3{animation:brf3 0.45s ease;}
+
+  .feedback {
+    margin-top: 12px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.85rem;
+    min-height: 20px;
+  }
+  .feedback.ok { color: var(--safe-green); }
+  .feedback.err { color: var(--alert-red); }
+
+  .code-reveal {
+    display: none;
+    margin-top: 20px;
+    padding: 20px;
+    background: rgba(0,255,136,0.05);
+    border: 1px solid var(--safe-green);
+    border-radius: 10px;
+    text-align: center;
+    animation: fadeIn 0.5s ease;
+  }
+  @keyframes fadeIn { from { opacity:0; transform:scale(0.95); } to { opacity:1; transform:scale(1); } }
+  .code-reveal .clabel { font-family: 'Share Tech Mono', monospace; font-size: 0.75rem; color: var(--safe-green); letter-spacing: 3px; margin-bottom: 10px; }
+  .code-reveal .cnum {
+    font-family: 'Orbitron', monospace;
+    font-size: 3rem;
+    font-weight: 900;
+    color: var(--safe-green);
+    text-shadow: 0 0 30px rgba(0,255,136,0.5);
+    letter-spacing: 8px;
+  }
+  .code-reveal p { margin-top: 12px; font-size: 0.85rem; color: rgba(232,244,253,0.7); }
+
+  .hint-btn {
+    background: transparent;
+    border: 1px solid rgba(255,215,0,0.3);
+    color: var(--mission-gold);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.75rem;
+    padding: 5px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    letter-spacing: 1px;
+    margin-top: 4px;
+    margin-bottom: 4px;
+    transition: all 0.2s;
+  }
+  .hint-text {
+    display: none;
+    margin-top: 10px;
+    padding: 12px;
+    background: rgba(255,215,0,0.05);
+    border: 1px dashed rgba(255,215,0,0.25);
+    border-radius: 6px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.8rem;
+    color: rgba(255,215,0,0.8);
+    line-height: 1.6;
+  }
+
+  /* Sumas section - visual chain */
+  .sum-visual {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 0;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 1.1rem;
+    flex-wrap: wrap;
+  }
+  .sum-frac {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1.1;
+    color: var(--plasma-cyan, #00d4ff);
+  }
+  .sum-frac .n { border-bottom: 2px solid currentColor; padding: 0 6px; }
+  .sum-frac .d { padding: 0 6px; }
+  .op { color: var(--orange); font-size: 1.3rem; padding: 0 4px; }
+  .eq-box {
+    background: rgba(0,0,0,0.4);
+    border: 1px solid rgba(255,140,0,0.3);
+    border-radius: 6px;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1.1;
+  }
+  .eq-inp { border: none; background: transparent; text-align: center; width: 60px; padding: 4px 0; color: var(--star-white); font-family:'Share Tech Mono',monospace; font-size: 1rem; }
+  .eq-inp:focus { outline: none; }
+  .eq-line { height: 2px; background: rgba(232,244,253,0.5); width: 60px; }
+
+  .plasma-cyan { color: #00d4ff; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="phase-header">
+    <div class="phase-badge">▲ APOLO-X · FASE 03 / 04 ▲</div>
+    <h1>REACTOR DE <span>COMBUSTIBLE</span></h1>
+    <p class="phase-desc">Fracción de una cantidad · Sumas con mismo denominador · Dificultad: ★★★★</p>
+  </div>
+
+  <div class="story-box">
+    🔥 <strong>ALERTA CRÍTICA:</strong> ¡El reactor principal tiene una fuga! Solo quedan <strong>480 litros</strong> de combustible de hidrógeno y el sistema de distribución funciona con fracciones. Necesitas calcular exactamente cuánto combustible va a cada motor y verificar que las sumas de reserva cuadran. Un error podría significar quedarse sin propulsión en el espacio profundo.
+  </div>
+
+  <!-- SHIP MINI -->
+  <div class="ship-mini" id="sm3">
+    <span style="font-size:1.8rem;" id="smIcon3">🚀</span>
+    <div style="flex:1">
+      <div class="sm-label">ESCUDOS — APOLO-X (acumulados)</div>
+      <div class="sm-lives" id="smLives3">
+        <span class="sm-life">🛡️</span><span class="sm-life">🛡️</span>
+        <span class="sm-life">🛡️</span><span class="sm-life">🛡️</span>
+        <span class="sm-life">🛡️</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- DMG OVERLAY -->
+  <div class="dmg-alert" id="dmgAlert3">
+    <div class="dmg-box">
+      <div class="dmg-icon" id="da3icon">⚠️</div>
+      <div class="dmg-title" id="da3title">ALERTA</div>
+      <div class="dmg-msg" id="da3msg"></div>
+      <div class="dmg-lives" id="da3lives"></div>
+      <button class="dmg-ok" onclick="document.getElementById('dmgAlert3').classList.remove('show')">▶ CONTINUAR</button>
+    </div>
+  </div>
+
+  <!-- Fuel gauge -->
+  <div class="fuel-display">
+    <div class="fuel-icon">⚡</div>
+    <div class="fuel-bar-container">
+      <div class="fuel-label">NIVEL DE COMBUSTIBLE — TANQUE PRINCIPAL</div>
+      <div class="fuel-bar"><div class="fuel-fill" id="fuelFill" style="width:100%"></div></div>
+    </div>
+    <div class="fuel-number" id="fuelNum">480 L</div>
+  </div>
+
+  <!-- PUZZLE A: Fraccion de cantidad -->
+  <div class="puzzle-section unlocked" id="secA">
+    <div class="puzzle-title">🔥 MÓDULO A — DISTRIBUCIÓN DE COMBUSTIBLE</div>
+    <div class="puzzle-subtitle">Calcula cuántos litros recibe cada motor. Hay 480 litros en total.</div>
+
+    <button class="hint-btn" onclick="toggleHint('hA')">💡 PISTA DE EMERGENCIA</button>
+    <div class="hint-text" id="hA">
+      Para calcular la fracción de una cantidad: multiplica la cantidad total por el numerador y divide entre el denominador.<br>
+      Ejemplo: 2/3 de 120 = 120 × 2 ÷ 3 = 80
+    </div>
+
+    <div class="q-grid" style="margin-top:14px;" id="gridA"></div>
+    <button class="check-btn" onclick="checkA()">▶ VERIFICAR DISTRIBUCIÓN</button>
+    <div class="feedback" id="fbA"></div>
+    <div class="code-reveal" id="revA">
+      <div class="clabel">✓ DISTRIBUCIÓN CORRECTA</div>
+      <p>¡Motor calibrado! Continúa con el Módulo B →</p>
+    </div>
+  </div>
+
+  <!-- PUZZLE B: Sumas mismos denominadores -->
+  <div class="puzzle-section locked" id="secB">
+    <div class="puzzle-title">🔥 MÓDULO B — SISTEMA DE RESERVA</div>
+    <div class="puzzle-subtitle">Suma las fracciones de combustible de emergencia (mismo denominador). Simplifica si puedes.</div>
+
+    <button class="hint-btn" onclick="toggleHint('hB')">💡 PISTA DE EMERGENCIA</button>
+    <div class="hint-text" id="hB">
+      Al sumar fracciones con el mismo denominador: suma solo los numeradores, el denominador no cambia.<br>
+      Ejemplo: 3/8 + 2/8 = 5/8
+    </div>
+
+    <div id="sumsContainer" style="margin-top:16px;"></div>
+
+    <button class="check-btn" onclick="checkB()">▶ VERIFICAR RESERVAS</button>
+    <div class="feedback" id="fbB"></div>
+    <div class="code-reveal" id="revB">
+      <div class="clabel">✓ REACTOR ESTABILIZADO · CÓDIGO DE ACTIVACIÓN DESBLOQUEADO</div>
+      <div class="cnum">5831</div>
+      <p>¡Reactor al 100%! Anota este código. ¡Ya queda poco para completar la misión!</p>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ===== DAMAGE SYSTEM F3 =====
+let lives3 = 5;
+const F3_ALERTS = [
+  {icon:'⚡',title:'¡ERROR DE DISTRIBUCIÓN!',msg:'Un cálculo incorrecto ha <span class="hl">sobrealimentado el motor</span>. El sistema de control ha absorbido el impacto, pero los escudos bajan. <span class="hg">Repasa la fórmula: fracción × total.</span>'},
+  {icon:'🔥',title:'¡FUGA EN EL REACTOR!',msg:'¡El error ha provocado una <span class="hl">fuga de combustible</span>! El reactor pierde estabilidad. <span class="hg">Solo quedan 3 escudos — comprueba bien.</span>'},
+  {icon:'💥',title:'¡REACTOR INESTABLE!',msg:'<span class="hl">¡EL REACTOR ESTÁ AL LÍMITE!</span> Las temperaturas suben peligrosamente. 2 escudos restantes. <span class="hg">El siguiente error puede ser fatal.</span>'},
+  {icon:'🆘',title:'¡ÚLTIMO ESCUDO DEL REACTOR!',msg:'<span class="hl">¡PELIGRO EXTREMO!</span> Un solo escudo protector queda. Si el reactor recibe un error más, explotará y la nave quedará destruida. <span class="hg">¡Máxima atención!</span>'},
+];
+function takeDmg3() {
+  lives3--;
+  screenFX3();
+  updateUI3();
+  if (lives3 <= 0) {
+    setTimeout(() => {
+      document.getElementById('da3icon').textContent = '💀';
+      document.getElementById('da3title').textContent = '¡REACTOR DESTRUIDO!';
+      document.getElementById('da3msg').innerHTML = '<span class="hl">El reactor ha explotado.</span> La nave Apolo-X se ha quedado sin propulsión en el espacio profundo. La misión ha fracasado.<br><br>Comunícalo al profesor para reiniciar.';
+      document.getElementById('da3lives').textContent = '💀 💀 💀 💀 💀';
+      document.getElementById('dmgAlert3').classList.add('show');
+    }, 300);
+    return;
+  }
+  const idx = 5 - lives3 - 1;
+  const a = F3_ALERTS[Math.min(idx, F3_ALERTS.length-1)];
+  document.getElementById('da3icon').textContent = a.icon;
+  document.getElementById('da3title').textContent = a.title;
+  document.getElementById('da3msg').innerHTML = a.msg + `<br><br><span class="hg">Escudos restantes: ${lives3}/5</span>`;
+  document.getElementById('da3lives').textContent = Array.from({length:5},(_,i)=>i<lives3?'🛡️':'💀').join(' ');
+  document.getElementById('dmgAlert3').classList.add('show');
+}
+function screenFX3() {
+  document.body.classList.add('sh3','fl3');
+  setTimeout(()=>document.body.classList.remove('sh3','fl3'),600);
+}
+function updateUI3() {
+  const dots = document.getElementById('smLives3').children;
+  Array.from(dots).forEach((d,i)=>d.classList.toggle('lost',i>=lives3));
+  const sm = document.getElementById('sm3');
+  sm.className = 'ship-mini';
+  if (lives3 <= 2) { sm.classList.add('danger'); document.getElementById('smIcon3').textContent='🛸'; }
+  else if (lives3 <= 3) sm.classList.add('warn');
+}
+
+const TOTAL = 480;
+
+// Puzzle A - fraccion de cantidad
+const fracA = [
+  { n:1, d:4, label:'Motor 1 (izquierdo)', ans: 120 },
+  { n:1, d:3, label:'Motor 2 (derecho)', ans: 160 },
+  { n:1, d:6, label:'Motor auxiliar', ans: 80 },
+  { n:3, d:8, label:'Propulsor central', ans: 180 },
+];
+
+function buildA() {
+  const grid = document.getElementById('gridA');
+  fracA.forEach((q,i) => {
+    const row = document.createElement('div');
+    row.className = 'q-row';
+    row.innerHTML = `
+      <div class="q-num">0${i+1}</div>
+      <div class="q-eq" style="flex:1;flex-wrap:wrap;gap:8px;">
+        <span style="color:rgba(232,244,253,0.8)">${q.label}:</span>
+        <span style="display:inline-flex;flex-direction:column;align-items:center;line-height:1.1;">
+          <span style="border-bottom:2px solid #00d4ff;padding:0 6px;color:#00d4ff;">${q.n}</span>
+          <span style="padding:0 6px;color:#00d4ff;">${q.d}</span>
+        </span>
+        <span style="color:rgba(232,244,253,0.6)">de ${TOTAL} L =</span>
+        <input type="number" id="a${i}" placeholder="?" min="0" step="1">
+        <span style="color:rgba(232,244,253,0.5)">litros</span>
+      </div>`;
+    grid.appendChild(row);
+  });
+}
+
+function checkA() {
+  let ok = 0;
+  fracA.forEach((q,i) => {
+    const v = parseInt(document.getElementById('a'+i).value);
+    const correct = v === q.ans;
+    document.getElementById('a'+i).className = correct ? 'correct' : 'wrong';
+    if (correct) ok++;
+  });
+  const fb = document.getElementById('fbA');
+  if (ok === fracA.length) {
+    fb.className = 'feedback ok';
+    fb.textContent = '✓ ¡Distribución perfecta! Los motores están calibrados.';
+    document.getElementById('revA').style.display = 'block';
+    document.getElementById('secB').classList.remove('locked');
+    document.getElementById('secB').classList.add('unlocked');
+    // animate fuel
+    document.getElementById('fuelFill').style.width = '25%';
+    document.getElementById('fuelNum').textContent = '120 L';
+  } else {
+    fb.className = 'feedback err';
+    fb.textContent = `✗ ${fracA.length - ok} error(es). Revisa tus cálculos con cuidado.`;
+    takeDmg3();
+  }
+}
+
+// Puzzle B - sumas
+const sumsData = [
+  { fracs: [{n:2,d:8},{n:3,d:8}], resN:5, resD:8, canSimp:false },
+  { fracs: [{n:1,d:5},{n:3,d:5}], resN:4, resD:5, canSimp:false },
+  { fracs: [{n:3,d:12},{n:5,d:12}], resN:2, resD:3, canSimp:true, simpN:2, simpD:3, raw:'8/12' },
+  { fracs: [{n:5,d:10},{n:3,d:10}], resN:4, resD:5, canSimp:true, simpN:4, simpD:5, raw:'8/10' },
+  { fracs: [{n:7,d:15},{n:5,d:15},{n:3,d:15}], resN:1, resD:1, canSimp:true, simpN:1, simpD:1, raw:'15/15=1', special:'entero' },
+];
+
+function buildB() {
+  const cont = document.getElementById('sumsContainer');
+  sumsData.forEach((q,i) => {
+    const div = document.createElement('div');
+    div.style.cssText = 'margin-bottom:20px;padding:14px;background:rgba(0,0,0,0.3);border:1px solid rgba(255,140,0,0.12);border-radius:8px;';
+
+    let fracsHTML = q.fracs.map(f =>
+      `<span class="sum-frac"><span class="n">${f.n}</span><span class="d">${f.d}</span></span>`
+    ).join(`<span class="op">+</span>`);
+
+    const isEntero = q.special === 'entero';
+
+    div.innerHTML = `
+      <div style="font-family:'Share Tech Mono',monospace;font-size:0.75rem;color:var(--orange);letter-spacing:2px;margin-bottom:10px;">SUMA ${String(i+1).padStart(2,'0')}</div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <div class="sum-visual">${fracsHTML}</div>
+        <span class="op">=</span>
+        ${isEntero ?
+          `<input type="number" id="bN${i}" placeholder="?" style="width:80px;font-size:1.1rem;padding:8px;background:rgba(255,140,0,0.06);border:1px solid rgba(255,140,0,0.35);border-radius:6px;color:var(--star-white);font-family:'Share Tech Mono',monospace;text-align:center;" min="0">
+           <span style="font-family:'Share Tech Mono',monospace;color:rgba(232,244,253,0.5)">(resultado entero)</span>` :
+          `<div style="display:inline-flex;flex-direction:column;align-items:center;gap:2px;">
+            <input type="number" id="bN${i}" placeholder="?" style="width:70px;text-align:center;background:rgba(255,140,0,0.06);border:1px solid rgba(255,140,0,0.35);border-radius:6px 6px 0 0;padding:6px;color:var(--star-white);font-family:'Share Tech Mono',monospace;font-size:1rem;" min="0">
+            <div style="height:2px;background:rgba(232,244,253,0.5);width:70px;"></div>
+            <input type="number" id="bD${i}" placeholder="?" style="width:70px;text-align:center;background:rgba(255,140,0,0.06);border:1px solid rgba(255,140,0,0.35);border-radius:0 0 6px 6px;padding:6px;color:var(--star-white);font-family:'Share Tech Mono',monospace;font-size:1rem;" min="0">
+          </div>`
+        }
+        ${q.canSimp && !isEntero ? `<span style="font-family:'Share Tech Mono',monospace;font-size:0.75rem;color:rgba(255,215,0,0.7);">⭐ simplificada</span>` : ''}
+      </div>`;
+    cont.appendChild(div);
+  });
+}
+
+function gcd(a,b){return b===0?a:gcd(b,a%b);}
+
+function checkB() {
+  let ok = 0;
+  sumsData.forEach((q,i) => {
+    const isEntero = q.special === 'entero';
+    const nEl = document.getElementById('bN'+i);
+
+    if (isEntero) {
+      const correct = parseInt(nEl.value) === 1;
+      nEl.className = correct ? 'correct' : 'wrong';
+      if (correct) ok++;
+    } else {
+      const nv = parseInt(nEl.value);
+      const dEl = document.getElementById('bD'+i);
+      const dv = parseInt(dEl.value);
+
+      // Accept either simplified or unsimplified as long as fraction is equivalent
+      // But require simplified if canSimp
+      const rawN = q.fracs.reduce((s,f)=>s+f.n,0);
+      const rawD = q.fracs[0].d;
+      const g = gcd(rawN,rawD);
+      const simpN = rawN/g, simpD = rawD/g;
+
+      const equivalent = (nv * rawD === dv * rawN) && nv > 0 && dv > 0;
+      const isSimplified = gcd(nv,dv) === 1;
+      const correct = q.canSimp ? (equivalent && isSimplified) : equivalent;
+
+      nEl.className = correct ? 'correct' : 'wrong';
+      dEl.className = correct ? 'correct' : 'wrong';
+      if (correct) ok++;
+    }
+  });
+
+  const fb = document.getElementById('fbB');
+  if (ok === sumsData.length) {
+    fb.className = 'feedback ok';
+    fb.textContent = '✓ ¡Reservas verificadas! El reactor está estabilizado.';
+    document.getElementById('revB').style.display = 'block';
+    localStorage.setItem('apolo_phase3', '5831');
+  } else {
+    fb.className = 'feedback err';
+    fb.textContent = `✗ ${sumsData.length - ok} error(es). Recuerda simplificar donde pide ⭐.`;
+    takeDmg3();
+  }
+}
+
+function toggleHint(id) {
+  const el = document.getElementById(id);
+  el.style.display = el.style.display === 'block' ? 'none' : 'block';
+}
+
+buildA();
+buildB();
+</script>
+</body>
+</html>
